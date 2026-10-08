@@ -7,9 +7,11 @@ import { FEATURES } from "@aihot/industry/features";
 const at = process.argv.indexOf("--base");
 const base = (at > 0 ? process.argv[at + 1] : process.env.SITE_URL) ?? "http://localhost:3000";
 
-const PAGES = ["/", "/all", "/hot", "/daily", "/daily/archive", "/topics", "/starred", "/agent", "/about", "/changelog", "/feedback", "/terms", "/privacy", "/more", "/admin/login"];
+const PAGES = ["/", "/prices", "/updates", "/all", "/hot", "/daily", "/daily/archive", "/topics", "/starred", "/agent", "/about", "/changelog", "/feedback", "/terms", "/privacy", "/more", "/admin/login"];
 const MACHINE: Array<[path: string, type: RegExp]> = [
   ["/api/health", /json/],
+  ["/api/energy/prices", /json/],
+  ["/api/energy/updates", /json/],
   ["/api/v1/items", /json/],
   ["/api/v1/hot-topics", /json/],
   ["/api/v1/selected/snapshot", /json/],
@@ -33,7 +35,7 @@ if (FEATURES.codexResetMonitor) PAGES.push("/codex-reset");
 let failed = 0;
 async function check(path: string, expect: (res: Response, body: string) => string | null) {
   try {
-    const res = await fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(30_000) });
+    const res = await fetch(base + path, { headers: process.env.SMOKE_COOKIE ? {cookie:process.env.SMOKE_COOKIE} : {}, redirect: "manual", signal: AbortSignal.timeout(30_000) });
     const body = res.headers.get("content-type")?.startsWith("image/") ? "" : await res.text();
     if (res.status === 503 && LEADERBOARD.includes(path)) {
       console.log(`– ${path}  no leaderboard round published yet`);
@@ -53,7 +55,7 @@ for (const [path, type] of MACHINE) await check(path, (res) => (type.test(res.he
 // MCP: the handshake answers with the site's server name.
 const mcp = await fetch(`${base}/api/mcp`, {
   method: "POST",
-  headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+  headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...(process.env.SMOKE_COOKIE?{cookie:process.env.SMOKE_COOKIE}:{}) },
   body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "smoke", version: "1" } } }),
 }).then((r) => r.text()).catch((e) => String(e));
 const mcpOk = mcp.includes(`"name":"${SITE.mcpPrefix}"`);

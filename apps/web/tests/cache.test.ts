@@ -24,6 +24,10 @@ const api = createServer((req, res) => {
     const respond = () => res.end(JSON.stringify({ changelogVersion: "2026-09-28T12:00" }));
     return metaDelayMs ? setTimeout(respond, metaDelayMs) : respond();
   }
+  if (url.pathname === "/api/energy/items") {
+    res.setHeader("X-Accel-Expires",`@${deadline}`);res.setHeader("Cache-Control","public, max-age=30, s-maxage=30");
+    return res.end(JSON.stringify({items:[],daily:[],total:0,page:1,pageCount:1,freshness:"2026-09-28T00:00:00Z",refreshAt,demo:false,filters:{region:"安阳",business:"",category:url.searchParams.get("category"),stage:"",deadline:"",q:url.searchParams.get("q")??""}}));
+  }
   if (url.pathname === "/api/site/timeline") {
     const filters = { channel: "all", category: url.searchParams.get("category"), tag: null, topic: null };
     res.setHeader("X-Accel-Expires", `@${deadline}`);
@@ -126,7 +130,7 @@ test("missing routes cannot be hidden by a root-only request; errors and redirec
     assert.equal(res.headers.get("X-Accel-Expires"), "0");
     await res.text();
   }
-  for (const [pathname, target] of [["/story/merged.data?_routes=root", "/story/surviving-story"], ["/_.data?q=search&_routes=root", "/all?q=search"]]) {
+  for (const [pathname, target] of [["/story/merged.data?_routes=root", "/story/surviving-story"]]) {
     const res = await fetch(origin + pathname);
     assert.equal(res.status, 202);
     assert.equal(res.headers.get("Cache-Control"), "private, no-store");

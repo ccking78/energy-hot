@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import {mkdir,writeFile,readFile,readdir,stat,utimes,rm} from "node:fs/promises";
+import {backupLocal,restoreBackup,readEnvironment,PATHS,managedChild,pruneLogs} from "./lib/energy-local.ts";
+const area=path.resolve(import.meta.dirname,"../../../temp/energy-hot-backup-check-20261002");
+await mkdir(area,{recursive:true});
+PATHS.backups=managedChild(area,"backups");PATHS.runtime=managedChild(area,"runtime");PATHS.logs=managedChild(area,"logs");
+const data=managedChild(area,"data");await mkdir(path.join(data,"uploads"),{recursive:true});await mkdir(PATHS.runtime,{recursive:true});
+await writeFile(path.join(data,"uploads","test-attachment.txt"),"Isolated backup fixture, not production feedback.");
+const env={...await readEnvironment(".env.preview"),AIHOT_DATA_DIR:data};
+let latest="";
+for(let n=0;n<5;n++){latest=(await backupLocal(env,true)).directory;}
+assert.equal((await readdir(PATHS.backups)).filter(n=>n.startsWith("backup-")).length,3);
+const name="energy_hot_backupfiles_20261002_test";
+await restoreBackup(latest,name,env);
+assert.equal(await readFile(path.join(PATHS.runtime,"restored-uploads-"+name,"test-attachment.txt"),"utf8"),"Isolated backup fixture, not production feedback.");
+await assert.rejects(()=>restoreBackup(latest,name,env));
+await assert.rejects(()=>restoreBackup(latest,"energy_hot_preview",env));
+await mkdir(PATHS.logs,{recursive:true});
+const old=path.join(PATHS.logs,"web-2026-08-01.log"),current=path.join(PATHS.logs,"web-2026-10-02.log"),outside=path.join(PATHS.logs,"keep-user-file.txt");
+for(const file of [old,current,outside])await writeFile(file,"test");
+await utimes(old,new Date("2026-08-01"),new Date("2026-08-01"));await utimes(outside,new Date("2026-08-01"),new Date("2026-08-01"));
+await pruneLogs(new Date("2026-10-02").getTime());
+assert.equal(await stat(old).then(()=>true).catch(()=>false),false);assert.ok(await stat(current));assert.ok(await stat(outside));
+console.log(JSON.stringify({backupGroupsKept:3,attachmentRestored:true,existingDatabasePreserved:true,productionRestoreBlocked:true,oldRuntimeLogsRemoved:true,userFilePreserved:true,testDatabase:name}));
+const base=path.resolve(import.meta.dirname,"../../../temp");
+if(!area.startsWith(base+path.sep))throw new Error("Fixture cleanup escaped task temp");
+await rm(area,{recursive:true});

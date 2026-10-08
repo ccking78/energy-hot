@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { OAUTH_PROBE_PATHS, resolveRedirect } from "@aihot/contracts/http-policy";
 import { sql } from "@aihot/backend/db";
 import { registerSite } from "./routes/site.ts";
+import { registerEnergyAuth } from "./routes/energy-auth.ts";
+import { registerEnergy } from "./routes/energy.ts";
 import { registerLeaderboard } from "./routes/leaderboard.ts";
 import { registerOg } from "./routes/og.ts";
 import { registerAdminAuth } from "./routes/admin-auth.ts";
@@ -64,6 +66,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     return reply.header("Cache-Control", "no-store").send({ ok: true, db: "ok", ms: Date.now() - started, release: process.env.AIHOT_RELEASE ?? "dev" });
   });
 
+  registerEnergyAuth(app);
+  registerEnergy(app);
   registerSite(app);
   if (FEATURES.leaderboard) registerLeaderboard(app);
   registerOg(app);

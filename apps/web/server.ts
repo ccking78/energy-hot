@@ -5,8 +5,10 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer, request as httpRequest } from "node:http";
 import path from "node:path";
+import {pathToFileURL} from "node:url";
 import { createRequestListener } from "@react-router/node";
 import { isApiOwned, resolveRedirect } from "@aihot/contracts/http-policy";
+import { requestContext } from "./app/lib/request-context.server.ts";
 
 const PORT = Number(process.env.WEB_PORT || process.env.PORT || 3000);
 const HOST = process.env.WEB_HOST || "127.0.0.1";
@@ -35,7 +37,7 @@ const TYPES: Record<string, string> = {
   ".map": "application/json",
 };
 
-const build = await import(path.resolve(import.meta.dirname, "build/server/index.js"));
+const build = await import(pathToFileURL(path.resolve(import.meta.dirname, "build/server/index.js")).href);
 const ssr = createRequestListener({ build, mode: "production" });
 
 class BadRequest extends Error {}
@@ -92,7 +94,7 @@ function pageCache(req: import("node:http").IncomingMessage, res: import("node:h
     const outgoing = typeof messageOrHeaders === "string" ? headers : messageOrHeaders;
     for (const [name, value] of Object.entries(outgoing ?? {})) if (value !== undefined) res.setHeader(name, value);
     const cc = String(res.getHeader("Cache-Control") ?? "");
-    if (!publicRead || status !== 200 || res.hasHeader("Set-Cookie") || !cc || /(?:private|no-store)/i.test(cc)) {
+    if (process.env.ENERGY_PRIVATE === "true" || !publicRead || status !== 200 || res.hasHeader("Set-Cookie") || !cc || /(?:private|no-store)/i.test(cc)) {
       res.removeHeader("Expires");
       res.setHeader("Cache-Control", "private, no-store");
       res.setHeader("X-Accel-Expires", "0");
@@ -149,8 +151,13 @@ async function handle(req: import("node:http").IncomingMessage, res: import("nod
   }
 
   if ((req.method === "GET" || req.method === "HEAD") && pathname.includes(".") && (await serveStatic(pathname, res))) return;
+  if (process.env.ENERGY_PRIVATE === "true" && !/^\/(?:employee\/login(?:\.data)?$|(?:terms|privacy)(?:\.data)?$|admin(?:\/|$))/.test(pathname)) {
+    const check = await fetch(new URL("/api/employee/session", API), { headers: { cookie: req.headers.cookie ?? "" }, signal: AbortSignal.timeout(10000) });
+    if (check.status === 401) { res.writeHead(302, { Location: "/employee/login?return=" + encodeURIComponent(raw), "Cache-Control": "private, no-store" }); return res.end(); }
+    if (!check.ok) { res.writeHead(503, { "Cache-Control": "private, no-store" }); return res.end("暂时无法验证登录，请稍后重试"); }
+  }
   pageCache(req, res);
-  return ssr(req, res);
+  return requestContext.run({ cookie: req.headers.cookie ?? "" }, () => ssr(req, res));
 }
 
 process.on("unhandledRejection", (reason) => {

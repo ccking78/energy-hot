@@ -1,0 +1,4 @@
+import {sql,closeDb} from "@aihot/backend/db";import {loadEnergy} from "@aihot/backend/publication/energy";import {loadUpdates} from "@aihot/backend/publication/updates";import {energyBudget} from "@aihot/backend/energy/budget";
+const status=await loadUpdates();console.log(JSON.stringify({formal:status.formal,candidates:status.candidates,materials:status.sources.reduce((a,s)=>a+Number(s.collected),0),waiting:status.sources.reduce((a,s)=>a+Number(s.waiting),0),tasks:status.tasks,budget:status.budget}));
+const items=await loadEnergy(new URLSearchParams("region=all&view=candidates"));console.log(JSON.stringify(items.items.slice(0,8).map(i=>({title:i.title,source:i.sourceName,issues:i.data?.issues,review:i.data?.reviewStatus,requested:i.data?.reviewRequested,fields:i.data?.missing}))));
+console.log(JSON.stringify(await sql`SELECT source_id,count(*)::int AS n FROM articles WHERE source_id LIKE 'energy-%' GROUP BY source_id ORDER BY source_id`));await closeDb();

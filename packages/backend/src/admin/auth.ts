@@ -7,7 +7,8 @@ import { audit } from "../audit.ts";
 import { sql } from "../db.ts";
 import { sha256 } from "../lib/ids.ts";
 
-export const SESSION_COOKIE = "aihot_admin";
+import {sessionPrincipal,parseCookies,SESSION_COOKIE,type AdminPrincipal} from "../lib/session.ts";
+export {sessionPrincipal,parseCookies,SESSION_COOKIE,type AdminPrincipal} from "../lib/session.ts";
 export const STATE_COOKIE = "aihot_oauth_state";
 export const SESSION_DAYS = 30;
 /** Register this callback in the Feishu open platform when Feishu sign-in is used. */
@@ -18,12 +19,6 @@ export function feishuLoginConfigured(): boolean {
   return !!credential("integrations", "FEISHU_LOGIN_APP_ID") && !!credential("integrations", "FEISHU_LOGIN_APP_SECRET");
 }
 
-export interface AdminPrincipal {
-  userId: number | null;
-  name: string;
-  csrf: string;
-  dev: boolean;
-}
 
 function secret(): string {
   const s = credential("auth", "SESSION_SECRET");
@@ -45,14 +40,6 @@ function unsign(signed: string | undefined): string | null {
   return expected.length === given.length && timingSafeEqual(expected, given) ? value : null;
 }
 
-export function parseCookies(header: string | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const part of (header ?? "").split(";")) {
-    const i = part.indexOf("=");
-    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
-  }
-  return out;
-}
 
 export function cookie(name: string, value: string, maxAgeSeconds: number, secure: boolean): string {
   return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSeconds}${secure ? "; Secure" : ""}`;
@@ -156,17 +143,6 @@ export async function passwordLogin(password: string, returnTo: string, userAgen
   return { token, returnTo: safeReturn(returnTo), userId: user!.id };
 }
 
-export async function sessionPrincipal(cookieHeader: string | undefined): Promise<AdminPrincipal | null> {
-  const token = parseCookies(cookieHeader)[SESSION_COOKIE];
-  if (token) {
-    const [row] = await sql<{ user_id: number; csrf_token: string; name: string | null; email: string | null }[]>`
-      SELECT s.user_id, s.csrf_token, u.display_name AS name, u.email FROM admin_sessions s JOIN admin_users u ON u.id = s.user_id
-      WHERE s.id_hash = ${sha256(token)} AND s.expires_at > now()`;
-    if (row) return { userId: row.user_id, name: row.name ?? row.email ?? `admin:${row.user_id}`, csrf: row.csrf_token, dev: false };
-  }
-  if (config.devAdmin && config.environmentName !== "production") return { userId: null, name: config.devAdmin.displayName, csrf: "dev", dev: true };
-  return null;
-}
 
 export async function endSession(cookieHeader: string | undefined) {
   const token = parseCookies(cookieHeader)[SESSION_COOKIE];

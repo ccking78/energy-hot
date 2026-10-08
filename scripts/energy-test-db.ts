@@ -1,0 +1,1 @@
+import {sql,closeDb} from "@aihot/backend/db";const name=process.argv[2];if(!name||!/^energy_hot_[a-z0-9_]+_test$/.test(name))throw new Error("Throwaway test database name required");await sql.unsafe("CREATE DATABASE "+name);await closeDb();console.log("Fresh test database created");

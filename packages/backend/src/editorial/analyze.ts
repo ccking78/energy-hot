@@ -14,6 +14,7 @@ import { CATEGORIES } from "@aihot/industry/taxonomy";
 import { SELECTION } from "@aihot/industry/selection";
 import { sql } from "../db.ts";
 import { chatJson, MODELS, ModelOutputError, type ContentPart } from "../providers/llm.ts";
+import { groundedSummary } from "../energy/summary.ts";
 import { completeReceipt, ProviderRejectedError, ReceiptUnknownError } from "../providers/receipts.ts";
 import { collapseWhitespace } from "../lib/text.ts";
 import { modelFor } from "./models.ts";
@@ -121,7 +122,11 @@ const FactSchema = z
   .nullable()
   .catch(null);
 
+import { EnergySchema, groundedEnergy } from "../energy/evidence.ts";
+import { finalizeEnergy } from "../energy/disposition.ts";
+import type { EnergyData } from "@aihot/contracts/energy";
 const StructureSchema = z.object({
+  energy: EnergySchema.optional(),
   category: z.enum(CATEGORY_KEYS).nullable().catch(null),
   tags: z.array(z.string()).max(12).catch([]),
   subjects: z.array(z.string()).max(6).catch([]),
@@ -172,7 +177,7 @@ export interface AnalysisRun {
     receiptIds: number[];
     reused: boolean;
   } | null;
-  structure: { model: string; category: string | null; tags: string[]; subjects: string[]; fact: z.infer<typeof FactSchema>; receiptId: number; reused: boolean } | null;
+  structure: { model: string; category: string | null; tags: string[]; subjects: string[]; fact: z.infer<typeof FactSchema>; energy?: EnergyData | null; reviewReceiptId?: number; reviewModel?: string; receiptId: number; reused: boolean } | null;
 }
 
 const isContentFilter = (error: unknown) => error instanceof ProviderRejectedError && !error.retryable && /contentFilter|"1301"/.test(error.message);
@@ -283,7 +288,10 @@ export async function runSelectionScores(
 async function runStructure(a: AnalyzeInputArticle, opts: StepOpts): Promise<NonNullable<AnalysisRun["structure"]>> {
   const model = await modelFor("structure");
   checkAnalysisRunning();
-  const res = await chatJson({
+  const reviewer = process.env.ENERGY_REVIEW_MODEL;
+  let fallbackReview = false;
+  let res;
+  try { res = await chatJson({
     model,
     purpose: "structure_article",
     subject: subjectOf(a),
@@ -292,11 +300,45 @@ async function runStructure(a: AnalyzeInputArticle, opts: StepOpts): Promise<Non
     user: buildMaterial(a),
     schema: StructureSchema,
     temperature: 0.2,
-    maxTokens: 800,
+    maxTokens: 8000,
     attemptTag: tagged(opts.attemptTag, "structure"),
-  });
+  }); } catch(error) {
+    if (!(error instanceof ModelOutputError) || !reviewer) throw error;
+    fallbackReview = true;
+    res = await chatJson({model:reviewer,purpose:"energy_review",subject:subjectOf(a),
+      promptVersion:promptVersion("structure","energy-review"),system:STRUCTURE_SYSTEM+"\n"+promptText("energy-review"),
+      user:buildMaterial(a)+"\n初次结构输出无法解析，请重新抽取有效 JSON。",schema:StructureSchema,maxTokens:8000,
+      attemptTag:tagged(opts.attemptTag,"energy-format-review")});
+  }
+  const extractEnergy = (value:z.infer<typeof StructureSchema>) => {
+    let data = groundedEnergy(value.energy ?? null,buildMaterial(a));
+    if((res.data.category==="prices"||value.category==="prices")&&(!data||!data.prices.length)){
+      data ??= groundedEnergy(EnergySchema.parse({reviewRequested:true}),buildMaterial(a))!;
+      data = finalizeEnergy({...data,reviewRequested:true,reviewStatus:"pending",issues:[...data.issues,"未获得可核对的报价"]});
+    }
+    return data;
+  };
+  let energy = extractEnergy(res.data);
+  let reviewReceiptId: number | undefined = fallbackReview ? res.receiptId : undefined;
+  let reviewModel: string | undefined = fallbackReview ? reviewer : undefined;
+  if (fallbackReview && energy) energy=finalizeEnergy({...energy,reviewStatus:energy.reviewRequested?"pending":"reviewed"});
+  if (energy?.reviewRequested && reviewer && !fallbackReview) {
+    try {
+      const review = await chatJson({ model: reviewer, purpose: "energy_review", subject: subjectOf(a),
+        promptVersion: promptVersion("structure","energy-review"), system: STRUCTURE_SYSTEM + "\n" + promptText("energy-review"),
+        user: buildMaterial(a)+"\n<previous_extraction>"+JSON.stringify(res.data.energy)+"</previous_extraction>\n<validation_issues>"+JSON.stringify(energy.issues)+"</validation_issues>", schema: StructureSchema, maxTokens: 8000, attemptTag: tagged(opts.attemptTag,"energy-review") });
+      const checked = extractEnergy(review.data);
+      if (checked) energy=finalizeEnergy({...checked,reviewStatus:checked.reviewRequested?"pending":"reviewed"});
+      else energy=finalizeEnergy({...energy,reviewStatus:"unavailable"});
+      reviewReceiptId=review.receiptId; reviewModel=reviewer;
+    } catch (error) {
+      // Retain the grounded extraction as a candidate when automatic review cannot finish.
+      energy=finalizeEnergy({...energy,reviewStatus:"unavailable"});
+      if (error instanceof ReceiptUnknownError) throw error;
+    }
+  }
   const subjects = [...new Set(res.data.subjects.map((s) => s.trim().toLowerCase()).filter((s) => s in ENTITIES))];
-  return { model: res.model, category: res.data.category, tags: normalizeTags(res.data.tags), subjects, fact: res.data.fact, receiptId: res.receiptId, reused: res.reused };
+  return { model: res.model, category: res.data.category, tags: normalizeTags(res.data.tags), subjects, fact: res.data.fact, energy, reviewReceiptId, reviewModel, receiptId: res.receiptId, reused: res.reused };
 }
 
 /** The content understanding; null when the model's content filter declines the material. */
@@ -462,8 +504,17 @@ export async function analyzeArticle(articleId: string, opts: StepOpts = {}): Pr
   if (waitsForPage(input)) return { analysisId: null, stale: false, needsBody: true, output: null, receiptIds: [], reused: true };
   const run = await runAnalysis(input, opts);
   const out = normalizeAnalysis(run);
+  if(run.prefilter.label==="UNKNOWN"&&run.structure){
+    const data=run.structure.energy??groundedEnergy(EnergySchema.parse({reviewRequested:true}),buildMaterial(input))!;
+    run.structure.energy=finalizeEnergy({...data,reviewRequested:true,reviewStatus:"pending",issues:[...data.issues,"业务相关性尚未确认"]});
+  }
+  const verifiedSummary=groundedSummary(out.category,run.structure?.energy??null,input.title);
+  if(verifiedSummary){
+    out.summaryZh=verifiedSummary;
+    if(looksZh(input.title))out.titleZh=input.title;
+  }
   const receiptIds = [
-    run.prefilter.receiptId, ...(run.scores?.receiptIds ?? []), ...(run.writing?.receiptIds ?? []), ...(run.structure ? [run.structure.receiptId] : []),
+    run.prefilter.receiptId, ...(run.scores?.receiptIds ?? []), ...(run.writing?.receiptIds ?? []), ...(run.structure ? [run.structure.receiptId, ...(run.structure.reviewReceiptId ? [run.structure.reviewReceiptId] : [])] : []),
   ];
   const w = run.writing;
   const detail = {
@@ -484,7 +535,17 @@ export async function analyzeArticle(articleId: string, opts: StepOpts = {}): Pr
         ${out.score}, ${out.selected}, ${tx.json(detail as never)})
       RETURNING id`;
     for (const id of receiptIds) await completeReceipt(tx, id);
+    if(run.structure?.energy){
+      const energy=run.structure.energy;
+      await tx`INSERT INTO energy_analysis_data(analysis_id,article_id,input_revision,data,disposition,model,reviewed_model)
+        VALUES(${row!.id},${articleId},${input.revision},${tx.json(energy as never)},${energy.disposition},${run.structure.model},${run.structure.reviewModel??null})`;
+    }
     if (!stale) {
+      if (run.structure?.energy) {
+        await tx`INSERT INTO energy_item_data(article_id,input_revision,data,model,reviewed_model)
+          VALUES (${articleId},${input.revision},${tx.json(run.structure.energy as never)},${run.structure.model},${run.structure.reviewModel??null})
+          ON CONFLICT(article_id) DO UPDATE SET input_revision=EXCLUDED.input_revision,data=EXCLUDED.data,model=EXCLUDED.model,reviewed_model=EXCLUDED.reviewed_model,updated_at=now()`;
+      } else await tx`DELETE FROM energy_item_data WHERE article_id=${articleId}`;
       await tx`UPDATE articles SET processing_state = ${out.relevance === "block" ? "blocked" : "analyzed"}, processing_error = NULL WHERE id = ${articleId}`;
     }
     return { analysisId: row!.id, stale };

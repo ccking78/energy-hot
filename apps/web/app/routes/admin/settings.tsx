@@ -10,7 +10,9 @@ import { toast } from "../../features/admin/toast";
 
 
 export async function loader({ request }: Route.LoaderArgs) {
-  return adminGet<AdminSettings>(request, "/api/admin/settings");
+  const settings=await adminGet<AdminSettings>(request, "/api/admin/settings");
+  const energyBudget=await adminGet<{limit:number|null;used:number;uncertain:number;calls:number;remaining:number|null;month:string;modelsEnabled:boolean}>(request,"/api/admin/energy-budget");
+  return {...settings,energyBudget};
 }
 
 export const meta: Route.MetaFunction = () => [{ title: `设置 · ${SITE.name} 后台` }];
@@ -102,7 +104,12 @@ function TargetToggle({ t }: { t: AdminSettings["targets"][number] }) {
 export default function SettingsAdmin({ loaderData: s }: Route.ComponentProps) {
   return (
     <AdminPage title="设置" subtitle="不改代码即可替换的运营设置。每次修改都写入审计记录。">
-      <div className="grid gap-5 xl:grid-cols-2">
+      <Card title="模型月预算 · 人民币">
+        <p className="text-sm">本月估算及预留 ¥{s.energyBudget.used.toFixed(4)} / 上限 {s.energyBudget.limit===null?"未设置":"¥"+s.energyBudget.limit.toFixed(2)}；剩余 {s.energyBudget.remaining===null?"未设置":"¥"+s.energyBudget.remaining.toFixed(4)}。</p>
+        <p className="mt-2 text-xs text-ink-3">Flash 与 Plus 共用此上限。当前有 ¥{s.energyBudget.uncertain.toFixed(4)} 等待结果确认；已发送 {s.energyBudget.calls} 次。按北京时间自然月重置，金额依公开原价估算，请与百炼账单核对。</p>
+        <p className="mt-2 text-xs text-ink-3">{s.energyBudget.modelsEnabled?"模型调用已开启":"模型调用已关闭"}；上限由 ENERGY_MODEL_BUDGET_CNY 配置。</p>
+      </Card>
+      <div className="mt-5 grid gap-5 xl:grid-cols-2">
         <Card title="关于页二维码">
           <div className="space-y-5">
             <QrSlot slot="wechatQr" label="微信公众号二维码" src={s.contact.wechatQr} />

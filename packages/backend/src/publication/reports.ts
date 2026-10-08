@@ -2,7 +2,7 @@
 // listed; a missing date is a 404, never another day. Withdrawn citations are marked, not shown.
 import type { ReportCitation, ReportDetail, ReportIndexEntry, ReportNavigationEntry, ReportKind } from "@aihot/contracts/site";
 import { sql } from "../db.ts";
-import { listedCondition } from "./scope.ts";
+import { listedCondition, reportEnergyAcceptedCondition } from "./scope.ts";
 import { cached, type Cached } from "../lib/cache.ts";
 import { proxiedImage, proxiedImageSet } from "../media/imgproxy.ts";
 import { dailyUrl, itemUrl, siteUrl } from "./links.ts";
@@ -63,8 +63,8 @@ export async function unavailableIds(ids: string[]): Promise<Set<string>> {
 /** Directory/feed metadata only: citation summaries and full report prose stay in the detail read. */
 export async function reportIndexRows(kind: ReportKind, limit: number) {
   // 先按完整的同类现存刊物编号，再裁剪导航；历史补刊和删除会改变后续期号。
-  return sql<{ key: string; issue_number: number; content: Record<string, any>; generated_at: Date }[]>`
-    SELECT key, generated_at, (row_number() OVER (ORDER BY key ASC))::int AS issue_number, jsonb_build_object(
+  return sql<{ key: string; issue_number: number; content: Record<string, any>; generated_at: Date; revision: number }[]>`
+    SELECT key, generated_at, revision, (SELECT count(*)::int FROM reports earlier WHERE earlier.kind=r.kind AND earlier.key<=r.key) AS issue_number, jsonb_build_object(
       'lead', content->'lead', 'headline', content->'headline', 'title', content->'title',
       CASE WHEN kind = 'daily' THEN 'sections' ELSE 'themes' END,
       jsonb_build_array(jsonb_build_object(CASE WHEN kind = 'daily' THEN 'items' ELSE 'storyRefs' END,
@@ -72,7 +72,7 @@ export async function reportIndexRows(kind: ReportKind, limit: number) {
          FROM jsonb_array_elements(jsonb_path_query_array(content,
            CASE WHEN kind = 'daily' THEN '$.sections[*].items[*]'::jsonpath ELSE '$.themes[*].storyRefs[*]'::jsonpath END
          )) WITH ORDINALITY AS cited(item, ord))))) AS content
-    FROM reports WHERE kind = ${kind} ORDER BY key DESC LIMIT ${limit}`;
+    FROM reports r WHERE kind = ${kind} AND ${reportEnergyAcceptedCondition()} ORDER BY key DESC LIMIT ${limit}`;
 }
 
 /**
@@ -192,8 +192,8 @@ function readingMinutes(text: string): number {
 
 async function neighbors(kind: ReportKind, key: string): Promise<{ prev: string | null; next: string | null }> {
   const [row] = await sql<{ prev: string | null; next: string | null }[]>`
-    SELECT (SELECT key FROM reports WHERE kind = ${kind} AND key < ${key} ORDER BY key DESC LIMIT 1) AS prev,
-      (SELECT key FROM reports WHERE kind = ${kind} AND key > ${key} ORDER BY key ASC LIMIT 1) AS next`;
+    SELECT (SELECT key FROM reports r WHERE kind = ${kind} AND key < ${key} AND ${reportEnergyAcceptedCondition()} ORDER BY key DESC LIMIT 1) AS prev,
+      (SELECT key FROM reports r WHERE kind = ${kind} AND key > ${key} AND ${reportEnergyAcceptedCondition()} ORDER BY key ASC LIMIT 1) AS next`;
   return { prev: row?.prev ?? null, next: row?.next ?? null };
 }
 
@@ -201,7 +201,7 @@ export async function loadReport(kind: ReportKind, key: string): Promise<ReportD
   const [r] = await sql<(ReportRow & { issue_number: number })[]>`
     SELECT r.kind, r.key, r.window_start, r.window_end, r.content, r.generated_at, r.revision,
       (SELECT count(*)::int FROM reports earlier WHERE earlier.kind = r.kind AND earlier.key <= r.key) AS issue_number
-    FROM reports r WHERE r.kind = ${kind} AND r.key = ${key}`;
+    FROM reports r WHERE r.kind = ${kind} AND r.key = ${key} AND ${reportEnergyAcceptedCondition()}`;
   if (!r) return null;
   const c = r.content;
   const rawItems: Array<Record<string, any>> = [
@@ -264,7 +264,7 @@ export async function loadReport(kind: ReportKind, key: string): Promise<ReportD
  */
 const INDEX_LIMIT = 400;
 const indexes = new Map<ReportKind, Cached<{ rows: Awaited<ReturnType<typeof reportIndexRows>>; gone: Set<string> }>>();
-export function reportIndex(kind: ReportKind) {
+export async function reportIndex(kind: ReportKind) {
   let entry = indexes.get(kind);
   if (!entry) {
     entry = cached(async () => {
@@ -273,7 +273,14 @@ export function reportIndex(kind: ReportKind) {
     }, { freshMs: 60_000, maxStaleMs: 10 * 60_000 });
     indexes.set(kind, entry);
   }
-  return entry.get();
+  const index = await entry.get();
+  if (!index.rows.length) return index;
+  // A cached headline can contain candidate prose: recheck its citations on every read.
+  const accepted = await sql<{ key: string; revision: number }[]>`
+    SELECT r.key, r.revision FROM reports r WHERE r.kind=${kind} AND r.key IN ${sql(index.rows.map(row => row.key))}
+      AND ${reportEnergyAcceptedCondition()}`;
+  const revisions = new Map(accepted.map(row => [row.key,row.revision]));
+  return { ...index, rows: index.rows.filter(row => revisions.get(row.key)===row.revision) };
 }
 
 export async function listReports(kind: ReportKind, limit = INDEX_LIMIT): Promise<ReportIndexEntry[]> {
@@ -319,8 +326,8 @@ export async function v1Dailies(limit: number) {
 
 export async function v1Daily(date: string | "latest") {
   const [r] = date === "latest"
-    ? await sql<ReportRow[]>`SELECT kind, key, window_start, window_end, content, generated_at, revision FROM reports WHERE kind = 'daily' ORDER BY key DESC LIMIT 1`
-    : await sql<ReportRow[]>`SELECT kind, key, window_start, window_end, content, generated_at, revision FROM reports WHERE kind = 'daily' AND key = ${date}`;
+    ? await sql<ReportRow[]>`SELECT kind, key, window_start, window_end, content, generated_at, revision FROM reports r WHERE kind = 'daily' AND ${reportEnergyAcceptedCondition()} ORDER BY key DESC LIMIT 1`
+    : await sql<ReportRow[]>`SELECT kind, key, window_start, window_end, content, generated_at, revision FROM reports r WHERE kind = 'daily' AND key = ${date} AND ${reportEnergyAcceptedCondition()}`;
   if (!r) return null;
   const c = r.content;
   const raw = [...(c.sections ?? []).flatMap((s: any) => s.items ?? []), ...(c.flashes ?? [])];

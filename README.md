@@ -1,3 +1,5 @@
+> 本副本已定制为 **Energy Hot**。请先阅读 [首期使用说明](README.energy-hot.md)，其中包含员工登录、官方来源、模型预算与当前完成情况。下文保留上游框架说明。
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">

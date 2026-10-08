@@ -43,6 +43,9 @@ export async function stub(answer: (hit: number, req: { url: string; body: strin
     });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", () => resolve()));
+  // Enable model behavior only for this process's local fixture; no real credentials are loaded.
+  const { config } = await import("@aihot/backend/config");
+  config.modelCallsEnabled = true;
   const { port } = server.address() as { port: number };
   return { url: `http://127.0.0.1:${port}`, hits: () => hits, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
 }

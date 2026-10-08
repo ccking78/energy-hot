@@ -18,6 +18,7 @@ export type EgressRoute = "egress" | "direct";
 
 let proxyAgent: ProxyAgent | null = null;
 let directAgent: Agent | null = null;
+let henanAgent: Agent | null = null;
 
 function proxied(url: URL, route: EgressRoute): boolean {
   if (route !== "egress" || !config.egressProxyUrl) return false;
@@ -25,7 +26,13 @@ function proxied(url: URL, route: EgressRoute): boolean {
   return net.isIP(host) === 0 && !host.endsWith(".cn") && !host.endsWith(".local");
 }
 
-function dispatcherFor(viaProxy: boolean): Dispatcher | undefined {
+function dispatcherFor(viaProxy: boolean, hostname?: string): Dispatcher | undefined {
+  // This official portal's TLS server fails curve negotiation with Node's default offer.
+  // P-256 keeps certificate verification and the existing connect-time SSRF guard.
+  if (!viaProxy && hostname === 'hnsggzyjy.henan.gov.cn') {
+    henanAgent ??= new Agent({ connect: { ecdhCurve: 'prime256v1', lookup: guardedLookup as never } });
+    return henanAgent;
+  }
   if (viaProxy) {
     proxyAgent ??= new ProxyAgent(config.egressProxyUrl!);
     return proxyAgent;
@@ -76,7 +83,7 @@ export async function guardedFetch(input: string, opts: GuardedFetchOptions = {}
       headers: { "user-agent": DEFAULT_UA, "accept-language": "zh-CN,zh;q=0.9,en;q=0.8", ...(opts.headers ?? {}) },
       body: opts.body,
       redirect: "manual",
-      dispatcher: dispatcherFor(proxied(url, route)),
+      dispatcher: dispatcherFor(proxied(url, route), url.hostname),
       signal,
     });
     if (res.status >= 300 && res.status < 400 && res.headers.get("location")) {

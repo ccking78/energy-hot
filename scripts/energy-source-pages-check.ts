@@ -1,0 +1,5 @@
+import {readFile,writeFile} from "node:fs/promises";import {fetchWebList} from "@aihot/backend/sources/web-list";import {closeDb} from "@aihot/backend/db";
+const file="industry/sources.json";const catalog=JSON.parse(await readFile(file,"utf8"));const tasks=catalog.sources.flatMap((s:any)=>s.kind==="web_list"&&s.config.listingPages?s.config.listingPages.map((p:any)=>({s,p})):[]);
+let index=0;const bad=new Set<string>();await Promise.all(Array.from({length:3},async()=>{while(index<tasks.length){const {s,p}=tasks[index++];try{const r=await fetchWebList({...s,config:{...s.config,url:p.url,listingPages:undefined}});console.log(JSON.stringify({id:s.id,url:p.url,count:r.length}));}catch(e){console.log(JSON.stringify({id:s.id,url:p.url,error:String(e)}));if(/no items matched|HTTP 404/.test(String(e)))bad.add(p.url);}}}));
+for(const s of catalog.sources){if(s.config.listingPages&&s.kind==="web_list")s.config.listingPages=s.config.listingPages.filter((p:any)=>!bad.has(p.url));if(s.id==="energy-hlx")delete s.config.listingPages;s.config.sortByPublishedAt=true;}
+await writeFile(file,JSON.stringify(catalog,null,2)+"\n");await closeDb();

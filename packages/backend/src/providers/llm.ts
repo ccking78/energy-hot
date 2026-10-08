@@ -6,6 +6,7 @@ import { config, credential } from "../config.ts";
 import { sha256 } from "../lib/ids.ts";
 import { completeReceipt, paidRequest, ProviderRejectedError, rejectReceivedResponse } from "./receipts.ts";
 import { sql } from "../db.ts";
+import { reserveModelCost, usageModelCost } from "./energy-cost.ts";
 
 export interface ModelSpec {
   key: string;
@@ -62,6 +63,11 @@ export const MODELS: Record<string, ModelSpec> = {
   },
   "qwen3.7-flash": {
     key: "qwen3.7-flash", service: "dashscope", model: "qwen3.7-flash",
+    baseUrlEnv: "DASHSCOPE_BASE_URL", apiKeyEnv: "DASHSCOPE_API_KEY",
+    extra: { enable_thinking: false }, jsonMode: true,
+  },
+  "qwen3.7-plus": {
+    key: "qwen3.7-plus", service: "dashscope", model: "qwen3.7-plus",
     baseUrlEnv: "DASHSCOPE_BASE_URL", apiKeyEnv: "DASHSCOPE_API_KEY",
     extra: { enable_thinking: false }, jsonMode: true,
   },
@@ -185,6 +191,7 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
   const receipt = await paidRequest(
     {
       service: spec.service,
+      reservedCny: reserveModelCost(spec.model, body, maxTokens) ?? undefined,
       model: spec.model,
       purpose: opts.purpose,
       subject: opts.subject,
@@ -223,7 +230,7 @@ export async function chatJson<S extends z.ZodType>(opts: ChatJsonOptions<S>): P
         response: { ...json, _latencyMs: Date.now() - started },
         requestId: (json.id as string | undefined) ?? res.headers.get("x-request-id"),
         usage,
-        cost: null,
+        cost: usageModelCost(spec.model, usage) === null ? null : { amount: usageModelCost(spec.model, usage)!, currency: "CNY", basis: "estimated" },
       };
     },
   );

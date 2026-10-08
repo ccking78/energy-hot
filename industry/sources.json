@@ -1,388 +1,1129 @@
 {
-  "$comment": "示范信源：首次启动时导入（scripts/seed.ts），已存在的不会被覆盖。之后在后台“信源”里增删改。字段说明见 docs/customize.md。",
   "sources": [
     {
-      "id": "rss-openai-news",
-      "name": "OpenAI News",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://openai.com/news/rss.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-anyang",
+      "name": "安阳市公共资源交易中心",
+      "kind": "json_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": "openai",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [
+        "安阳",
+        "招投标"
+      ],
+      "config": {
+        "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+        "method": "POST",
+        "bodyJson": {
+          "token": "",
+          "pn": 0,
+          "rn": 50,
+          "sdt": "",
+          "edt": "",
+          "wd": "",
+          "inc_wd": "",
+          "exc_wd": "",
+          "fields": "",
+          "cnum": "001",
+          "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+          "ssort": "",
+          "cl": 200,
+          "terminal": "",
+          "condition": [
+            {
+              "fieldName": "categorynum",
+              "equal": "001",
+              "notEqual": null,
+              "equalList": null,
+              "notEqualList": null,
+              "isLike": true,
+              "likeType": 2
+            },
+            {
+              "fieldName": "searchtitle",
+              "equal": "光伏",
+              "notEqual": null,
+              "equalList": null,
+              "notEqualList": null,
+              "isLike": true,
+              "likeType": 0
+            }
+          ],
+          "time": null,
+          "highlights": "",
+          "statistics": null,
+          "unionCondition": null,
+          "accuracy": "",
+          "noParticiple": "1",
+          "searchRange": null,
+          "noWd": true
+        },
+        "listingPages": [
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "光伏",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "储能",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "充电",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "充换电",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "风电",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "电力",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "源网荷储",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "监理",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "运维",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          },
+          {
+            "url": "https://ggzy.anyang.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew",
+            "bodyJson": {
+              "token": "",
+              "pn": 0,
+              "rn": 50,
+              "sdt": "",
+              "edt": "",
+              "wd": "",
+              "inc_wd": "",
+              "exc_wd": "",
+              "fields": "",
+              "cnum": "001",
+              "sort": "{\"webdate\":\"0\",\"id\":\"0\"}",
+              "ssort": "",
+              "cl": 200,
+              "terminal": "",
+              "condition": [
+                {
+                  "fieldName": "categorynum",
+                  "equal": "001",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 2
+                },
+                {
+                  "fieldName": "searchtitle",
+                  "equal": "供应商",
+                  "notEqual": null,
+                  "equalList": null,
+                  "notEqualList": null,
+                  "isLike": true,
+                  "likeType": 0
+                }
+              ],
+              "time": null,
+              "highlights": "",
+              "statistics": null,
+              "unionCondition": null,
+              "accuracy": "",
+              "noParticiple": "1",
+              "searchRange": null,
+              "noWd": true
+            }
+          }
+        ],
+        "itemsPath": "result.records",
+        "titlePaths": [
+          "customtitle",
+          "title"
+        ],
+        "publishedAtPath": "webdate",
+        "urlTemplate": "https://ggzy.anyang.gov.cn/ayggzy{raw:linkurl}",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 400,
+          "initialBackfillMonths": 12
+        },
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-google-deepmind",
-      "name": "Google DeepMind",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://deepmind.google/blog/rss.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-henan",
+      "name": "河南省公共资源交易中心",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": "google",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [
+        "河南",
+        "招投标"
+      ],
+      "config": {
+        "url": "https://hnsggzyjy.henan.gov.cn/",
+        "parseMode": "html",
+        "itemSelector": "li:has(a[href*=\"/jyxx/\"])",
+        "linkSelector": "a[href*=\"/jyxx/\"]",
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://hnsggzyjy.henan.gov.cn/jyxx/002"
+        ],
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 30,
+          "initialBackfillMonths": 12
+        },
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-google-research",
-      "name": "Google Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://research.google/blog/rss/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-nea",
+      "name": "国家能源局",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": "google",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "研究"
-      ],
+      "owner_entity_id": "nea",
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [
+        "全国",
+        "政策/监管"
+      ],
+      "config": {
+        "url": "https://www.nea.gov.cn/",
+        "parseMode": "html",
+        "itemSelector": ".index_list02 li",
+        "linkSelector": "a[href]",
+        "publishedAtSelector": "span",
+        "allowUrlPrefixes": [
+          "https://www.nea.gov.cn/202"
+        ],
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 20,
+          "initialBackfillMonths": 12
+        },
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-hugging-face",
-      "name": "Hugging Face Blog",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://huggingface.co/blog/feed.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-henan-drc",
+      "name": "河南省发展和改革委员会",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": "hugging-face",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "开源"
-      ],
+      "owner_entity_id": "henan-drc",
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [
+        "河南",
+        "政策/监管"
+      ],
+      "config": {
+        "url": "https://fgw.henan.gov.cn/xwzx/tzgg/gs",
+        "parseMode": "html",
+        "itemSelector": "li:has(a[href*=\".html\"])",
+        "linkSelector": "a[href*=\".html\"]",
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://fgw.henan.gov.cn/202"
+        ],
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 20,
+          "initialBackfillMonths": 12
+        },
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-microsoft-research",
-      "name": "Microsoft Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.microsoft.com/en-us/research/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-anyang-zfcg",
+      "name": "安阳市政府采购网",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": "microsoft",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "研究"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://zfcg.henan.gov.cn/anyang/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\"content?infoId=\"])",
+        "linkSelector": "a[href*=\"content?infoId=\"]",
+        "titleFromAttribute": true,
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://zfcg.henan.gov.cn/anyang/content"
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-nvidia-blog",
-      "name": "NVIDIA Blog",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://blogs.nvidia.com/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-henan-zfcg",
+      "name": "河南省政府采购网",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": "nvidia",
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://zfcg.henan.gov.cn/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\"content?infoId=\"])",
+        "linkSelector": "a[href*=\"content?infoId=\"]",
+        "titleFromAttribute": true,
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://zfcg.henan.gov.cn/henan/content"
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-aws-ml",
-      "name": "AWS Machine Learning Blog",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://aws.amazon.com/blogs/machine-learning/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-anyang-drc",
+      "name": "安阳市发展和改革委员会",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方",
-        "教程"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://fgw.anyang.gov.cn/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\"/202\"]),p:has(a[href*=\"/202\"])",
+        "linkSelector": "a[href*=\"/202\"]",
+        "titleFromAttribute": true,
+        "allowUrlPrefixes": [
+          "https://fgw.anyang.gov.cn/202",
+          "http://fgw.anyang.gov.cn/202"
+        ],
+        "detail": {
+          "maxFetches": 0
+        },
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-github-ai",
-      "name": "GitHub Blog · AI & ML",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://github.blog/ai-and-ml/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-henan-nea",
+      "name": "国家能源局河南监管办公室",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://henb.nea.gov.cn/dtyw/jgdt/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=t202])",
+        "linkSelector": "a[href*=t202]",
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://henb.nea.gov.cn/dtyw/"
+        ],
+        "listingPages": [
+          {
+            "url": "https://henb.nea.gov.cn/dtyw/jgdt/"
+          },
+          {
+            "url": "https://henb.nea.gov.cn/dtyw/jggg/"
+          }
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-mistral",
-      "name": "Mistral AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://mistral.ai/rss.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-henan-tender",
+      "name": "河南省招标投标公共服务平台",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "官方"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://hnztbkhd.fgw.henan.gov.cn/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "tr:has(a[href*=urlOpen])",
+        "linkSelector": "a[href*=urlOpen]",
+        "linkHrefPattern": "^javascript:urlOpen\\('([^']+)'\\)$",
+        "titleFromAttribute": true,
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://hnztbkhd.fgw.henan.gov.cn/biddingBulletin/",
+          "https://hnztbkhd.fgw.henan.gov.cn/changeBulletin/",
+          "https://hnztbkhd.fgw.henan.gov.cn/resultBulletin/",
+          "https://hnztbkhd.fgw.henan.gov.cn/candidateBulletin/"
+        ],
+        "listingPages": [
+          {
+            "url": "https://hnztbkhd.fgw.henan.gov.cn/xxfbcms/search/bulletin.html?dates=300&categoryId=88&page=1&showStatus=1&word=%E5%85%89%E4%BC%8F"
+          },
+          {
+            "url": "https://hnztbkhd.fgw.henan.gov.cn/xxfbcms/search/bulletin.html?dates=300&categoryId=88&page=1&showStatus=1&word=%E5%82%A8%E8%83%BD"
+          },
+          {
+            "url": "https://hnztbkhd.fgw.henan.gov.cn/xxfbcms/search/bulletin.html?dates=300&categoryId=88&page=1&showStatus=1&word=%E9%A3%8E%E7%94%B5"
+          },
+          {
+            "url": "https://hnztbkhd.fgw.henan.gov.cn/xxfbcms/search/bulletin.html?dates=300&categoryId=88&page=1&showStatus=1&word=%E5%85%85%E7%94%B5"
+          },
+          {
+            "url": "https://hnztbkhd.fgw.henan.gov.cn/xxfbcms/search/bulletin.html?dates=300&categoryId=88&page=1&showStatus=1&word=%E7%94%B5%E5%8A%9B"
+          },
+          {
+            "url": "https://hnztbkhd.fgw.henan.gov.cn/xxfbcms/search/bulletin.html?dates=300&categoryId=88&page=1&showStatus=1&word=%E8%BF%90%E7%BB%B4"
+          }
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-bair",
-      "name": "Berkeley AI Research",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://bair.berkeley.edu/blog/feed.xml",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-sun",
+      "name": "阳光易招公共资源交易平台",
+      "kind": "web_list",
       "tier": "T1",
+      "interval_minutes": 480,
       "first_party": true,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "研究"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://www.sunbidding.com/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\".jhtml\"])",
+        "linkSelector": "a[href*=\".jhtml\"]",
+        "titleFromAttribute": true,
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://www.sunbidding.com/jzbgg/",
+          "https://www.sunbidding.com/jbggg/",
+          "https://www.sunbidding.com/jypbgs/",
+          "https://www.sunbidding.com/jszbgg/",
+          "https://www.sunbidding.com/zfcqgg/",
+          "https://www.sunbidding.com/zcggg/",
+          "https://www.sunbidding.com/zpsgs/",
+          "https://www.sunbidding.com/zfzbgg/"
+        ],
+        "listingPages": [
+          {
+            "url": "https://www.sunbidding.com/jzbgg/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jzbgg/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jzbgg/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jbggg/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jbggg/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jbggg/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jypbgs/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jypbgs/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jypbgs/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jszbgg/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jszbgg/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/jszbgg/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zfcqgg/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zfcqgg/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zfcqgg/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zcggg/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zcggg/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zcggg/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zpsgs/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zpsgs/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zpsgs/index_3.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zfzbgg/index.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zfzbgg/index_2.jhtml"
+          },
+          {
+            "url": "https://www.sunbidding.com/zfzbgg/index_3.jhtml"
+          }
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-the-verge-ai",
-      "name": "The Verge · AI",
-      "kind": "rss",
+      "id": "energy-ctg",
+      "name": "中国三峡集团电子采购平台",
+      "kind": "web_list",
+      "tier": "T1",
+      "interval_minutes": 480,
+      "first_party": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "tags": [],
       "config": {
-        "feedUrl": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+        "url": "https://eps.ctg.com.cn/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\"/cms/channel/\"])",
+        "linkSelector": "a[href*=\"/cms/channel/\"]",
+        "titleSelector": "a > span",
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://eps.ctg.com.cn/cms/channel/"
+        ],
+        "listingPages": [
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/1ywgg1/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/1ywgg2/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/1ywgg3/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/1ywgg4/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/1ywgg5/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/1ywgg6/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/2ywgg1/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/2ywgg2/index.htm"
+          },
+          {
+            "url": "https://eps.ctg.com.cn/cms/channel/2ywgg3/index.htm"
+          }
+        ],
+        "sortByPublishedAt": true
+      }
+    },
+    {
+      "id": "energy-hlx",
+      "name": "合力信智慧招投标中心",
+      "kind": "web_list",
+      "tier": "T1",
+      "interval_minutes": 480,
+      "first_party": true,
+      "site_fulltext": false,
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://www.hlxzhjy.com/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\".jhtml\"])",
+        "linkSelector": "a[href*=\".jhtml\"]",
+        "titleFromAttribute": true,
+        "publishedAtRegex": "([0-9]{4}-[0-9]{2}-[0-9]{2})",
+        "allowUrlPrefixes": [
+          "https://www.hlxzhjy.com/zhaobiao/",
+          "https://www.hlxzhjy.com/biangeng/",
+          "https://www.hlxzhjy.com/zhongbiao/"
+        ],
+        "sortByPublishedAt": true
+      }
+    },
+    {
+      "id": "energy-bjx-storage",
+      "name": "北极星储能网",
+      "kind": "web_list",
       "tier": "T2",
+      "interval_minutes": 480,
       "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://chuneng.bjx.com.cn/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\"/html/20\"])",
+        "linkSelector": "a[href*=\"/html/20\"]",
+        "titleFromAttribute": true,
+        "allowUrlPrefixes": [
+          "https://news.bjx.com.cn/html/"
+        ],
+        "detail": {
+          "maxFetches": 0
+        },
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-techcrunch-ai",
-      "name": "TechCrunch · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://techcrunch.com/category/artificial-intelligence/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-inen-storage",
+      "name": "国际储能网",
+      "kind": "web_list",
       "tier": "T2",
+      "interval_minutes": 480,
       "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://chuneng.in-en.com/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": "li:has(a[href*=\"/html/chunengy-\"])",
+        "linkSelector": "a[href*=\"/html/chunengy-\"]",
+        "titleFromAttribute": true,
+        "allowUrlPrefixes": [
+          "https://chuneng.in-en.com/html/chunengy-"
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-ars-technica-ai",
-      "name": "Ars Technica · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://arstechnica.com/ai/feed/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
+      "id": "energy-solarbe-storage",
+      "name": "碳索储能网",
+      "kind": "web_list",
       "tier": "T2",
+      "interval_minutes": 480,
       "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
       "site_fulltext": false,
-      "syndicate_fulltext": false
+      "syndicate_fulltext": false,
+      "tags": [],
+      "config": {
+        "url": "https://cn.solarbe.com/",
+        "parseMode": "html",
+        "fetchPublicContent": true,
+        "_aihot": {
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "itemSelector": ".news-item",
+        "linkSelector": "a.botListText",
+        "publishedAtRegex": "发布时间[：:\\s]*([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]+)",
+        "allowUrlPrefixes": [
+          "https://cn.solarbe.com/news/"
+        ],
+        "sortByPublishedAt": true
+      }
     },
     {
-      "id": "rss-mit-tech-review-ai",
-      "name": "MIT Technology Review · AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.technologyreview.com/topic/artificial-intelligence/feed",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "媒体"
-      ],
+      "id": "energy-ayzb",
+      "name": "安阳招标采购网",
+      "kind": "json_list",
+      "tier": "T1",
+      "interval_minutes": 480,
+      "first_party": true,
       "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-the-decoder",
-      "name": "The Decoder",
-      "kind": "rss",
+      "syndicate_fulltext": false,
+      "tags": [],
       "config": {
-        "feedUrl": "https://the-decoder.com/feed/",
+        "url": "https://www.ayzbcg.com/GetIndexList",
+        "method": "POST",
+        "itemsPath": "data",
+        "titlePaths": [
+          "title"
+        ],
+        "publishedAtPath": "date",
+        "externalIdPath": "id",
+        "minNumeric": {
+          "path": "classID",
+          "min": 1285
+        },
+        "urlTemplate": "https://www.ayzbcg.com/info?newsid={id}",
+        "fetchPublicContent": true,
         "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 60,
-      "tags": [
-        "媒体"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-simon-willison",
-      "name": "Simon Willison",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://simonwillison.net/atom/everything/",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 120,
-      "tags": [
-        "个人"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-import-ai",
-      "name": "Import AI",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://importai.substack.com/feed",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "个人",
-        "周刊"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
-    },
-    {
-      "id": "rss-latent-space",
-      "name": "Latent Space",
-      "kind": "rss",
-      "config": {
-        "feedUrl": "https://www.latent.space/feed",
-        "_aihot": {
-          "initialBackfillLimit": 8
-        }
-      },
-      "tier": "T2",
-      "first_party": false,
-      "owner_entity_id": null,
-      "participation_mode": "editorial",
-      "interval_minutes": 180,
-      "tags": [
-        "个人"
-      ],
-      "site_fulltext": false,
-      "syndicate_fulltext": false
+          "initialBackfillLimit": 120,
+          "initialBackfillMonths": 12
+        },
+        "sortByPublishedAt": true
+      }
     }
   ]
 }

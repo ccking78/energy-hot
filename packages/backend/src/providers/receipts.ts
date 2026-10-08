@@ -9,6 +9,7 @@
 import { sql, type Db } from "../db.ts";
 import { sha256, stableJson } from "../lib/ids.ts";
 import { shutdownSignal } from "../lib/shutdown.ts";
+import { modelBudgetLimit } from "./energy-cost.ts";
 
 export class BudgetExceededError extends Error {
   readonly service: string;
@@ -50,6 +51,7 @@ export interface CallOutcome {
 
 export interface ReceiptRequest {
   service: string;
+  reservedCny?: number;
   model?: string | null;
   purpose: string;
   subject?: string | null;
@@ -82,6 +84,16 @@ interface ReceiptRow {
   updated_at: Date;
 }
 
+async function checkMonthlyBudget(tx: Db, req: ReceiptRequest): Promise<void> {
+  if (req.reservedCny === undefined) return;
+  const limit = modelBudgetLimit();
+  if (limit === null) return;
+  const [row] = await tx<{ used: string }[]>`
+    SELECT coalesce(sum(energy_reserved_cny), 0) AS used FROM receipt_attempts
+    WHERE origin = 'live' AND started_at >= (date_trunc('month', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai')`;
+  if (Number(row!.used) + req.reservedCny > limit) throw new BudgetExceededError("models", "monthly CNY", 3600);
+}
+
 async function checkBudget(tx: Db, service: string): Promise<void> {
   const [budget] = await tx<{ per_minute: number; per_hour: number; per_day: number }[]>`
     SELECT per_minute, per_hour, per_day FROM budgets WHERE service = ${service}`;
@@ -111,6 +123,8 @@ export async function paidRequest(req: ReceiptRequest, call: () => Promise<CallO
   const logicalKey = logicalKeyFor(req);
 
   const claimed = await sql.begin(async (tx) => {
+    // A shared lock also prevents Flash and Plus from crossing their combined monthly limit.
+    if (req.reservedCny !== undefined) await tx`SELECT pg_advisory_xact_lock(hashtext('energy:model-month'))`;
     // Serialise budget checks per service so concurrent workers cannot overshoot.
     await tx`SELECT pg_advisory_xact_lock(hashtext(${"budget:" + req.service}))`;
     const [existing] = await tx<ReceiptRow[]>`
@@ -128,12 +142,14 @@ export async function paidRequest(req: ReceiptRequest, call: () => Promise<CallO
       if (existing.status === "unknown") return { kind: "unknown" as const, row: existing };
       // failed: the provider did not take the request, or its answer was unusable; a new attempt is allowed.
       await checkBudget(tx, req.service);
+      await checkMonthlyBudget(tx, req);
       const [r] = await tx<{ attempts: number }[]>`
         UPDATE receipts SET status = 'pending', attempts = attempts + 1, error = NULL, updated_at = now() WHERE id = ${existing.id} RETURNING attempts`;
       const attemptId = await startAttempt(tx, existing.id, r!.attempts, req);
       return { kind: "call" as const, id: existing.id, attemptId };
     }
     await checkBudget(tx, req.service);
+      await checkMonthlyBudget(tx, req);
     const [row] = await tx<{ id: number }[]>`
       INSERT INTO receipts (logical_key, service, model, purpose, subject, status, request, attempts)
       VALUES (${logicalKey}, ${req.service}, ${req.model ?? null}, ${req.purpose}, ${req.subject ?? null}, 'pending',
@@ -160,7 +176,7 @@ export async function paidRequest(req: ReceiptRequest, call: () => Promise<CallO
     const message = (error instanceof ProviderRejectedError ? error.message : String(error)).slice(0, 2000);
     await sql.begin(async (tx) => {
       await tx`UPDATE receipts SET status = ${status}, error = ${message}, updated_at = now() WHERE id = ${receiptId}`;
-      await tx`UPDATE receipt_attempts SET status = ${status}, error = ${message}, latency_ms = ${Date.now() - started}, finished_at = now() WHERE id = ${attemptId}`;
+      await tx`UPDATE receipt_attempts SET status = ${status}, error = ${message}, latency_ms = ${Date.now() - started}, energy_reserved_cny = CASE WHEN ${status} = 'failed' THEN 0 ELSE energy_reserved_cny END, finished_at = now() WHERE id = ${attemptId}`;
     });
     throw error;
   }
@@ -182,7 +198,8 @@ export async function paidRequest(req: ReceiptRequest, call: () => Promise<CallO
       UPDATE receipt_attempts SET
         status = 'received', request_id = ${outcome.requestId ?? null}, usage = ${outcome.usage ? tx.json(outcome.usage as never) : null},
         cost = ${outcome.cost?.amount ?? null}, currency = ${outcome.cost?.currency ?? null}, cost_basis = ${outcome.cost?.basis ?? null},
-        latency_ms = ${Date.now() - started}, finished_at = now()
+        latency_ms = ${Date.now() - started}, finished_at = now(),
+        energy_reserved_cny = coalesce(${outcome.cost?.currency === "CNY" ? outcome.cost.amount : null}, energy_reserved_cny)
       WHERE id = ${attemptId}`;
   });
   return { receiptId, response: outcome.response, reused: false };
@@ -190,7 +207,7 @@ export async function paidRequest(req: ReceiptRequest, call: () => Promise<CallO
 
 async function startAttempt(tx: Db, receiptId: number, attempt: number, req: ReceiptRequest): Promise<number> {
   const [row] = await tx<{ id: number }[]>`
-    INSERT INTO receipt_attempts (receipt_id, attempt, service, model, status) VALUES (${receiptId}, ${attempt}, ${req.service}, ${req.model ?? null}, 'pending')
+    INSERT INTO receipt_attempts (receipt_id, attempt, service, model, status, energy_reserved_cny) VALUES (${receiptId}, ${attempt}, ${req.service}, ${req.model ?? null}, 'pending', ${req.reservedCny ?? null})
     RETURNING id`;
   return row!.id;
 }

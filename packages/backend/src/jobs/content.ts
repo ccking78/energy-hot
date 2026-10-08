@@ -255,7 +255,7 @@ export async function sweepUnprocessed(): Promise<{ enqueued: number }> {
 /** The receipts of an article's processing: an unknown outcome on any of them stops the article. */
 const ARTICLE_STEPS = new Set([
   ...(["prefilter", "score", "understand", "summarize", "structure"] as const).flatMap((step) => CAPABILITIES[step].purposes),
-  "body_fallback", "x_article",
+  "body_fallback", "x_article", "energy_review",
 ]);
 
 /**

@@ -1,0 +1,30 @@
+import assert from "node:assert/strict";
+import {writeFile,mkdir} from "node:fs/promises";
+import {memberLogin} from "@aihot/backend/energy/auth";
+import {sql,closeDb} from "@aihot/backend/db";
+import type {PriceResponse} from "@aihot/contracts/prices";
+const base="http://localhost:3000";
+const [before]=await sql`SELECT count(*)::int AS n FROM receipt_attempts`;
+// Reuse the local preview sign-in used by the existing energy smoke suite; no credential is emitted.
+const {readFile}=await import("node:fs/promises");
+const existing=await readFile("scripts/energy-smoke.ts","utf8");
+const match=existing.match(/memberLogin\("demo","([^"]+)"\)/);assert.ok(match);
+const token=await memberLogin("demo",match[1]!);assert.ok(token);
+const headers={cookie:"energy_member="+token};
+async function data(query=""){const response=await fetch(base+"/api/energy/prices"+query,{headers});assert.equal(response.status,200);assert.equal(response.headers.get("cache-control"),"private, no-store");return await response.json() as PriceResponse;}
+assert.equal((await fetch(base+"/prices",{redirect:"manual"})).status,302);
+assert.equal((await fetch(base+"/api/energy/prices",{redirect:"manual"})).status,401);
+const formal=await data();assert.equal(formal.total,24);assert.equal(formal.rows.length,20);assert.equal((await data("?page=2")).rows.length,4);
+const candidates=await data("?view=candidates");assert.equal(candidates.total,3);
+assert.ok(candidates.rows.every(r=>r.quote.disposition==="candidate"));
+const monitor=await data("?family=engineering&q="+encodeURIComponent("监理"));assert.equal(monitor.total,10);
+const compare=new URLSearchParams();monitor.rows.slice(0,2).forEach(r=>compare.append("compare",r.id));
+const result=(await data("?"+compare)).comparison!;assert.equal(result.rows.length,2);assert.equal(result.allowed,false);assert.equal(result.difference,null);
+const csv=await fetch(base+"/api/energy/prices.csv?view=candidates",{headers});assert.equal(csv.status,200);assert.match(csv.headers.get("content-disposition")!,/filename=energy-hot-prices.csv/);
+const text=await csv.text();assert.equal(text.split("\r\n").length,25);assert.ok(!text.includes("ASW100K-LT"));
+await mkdir("F:/ChatGPT/outputs",{recursive:true});
+await writeFile("F:/ChatGPT/outputs/EnergyHot_第二批_真实报价_20261002.csv","\uFEFF"+text.replace(/^\uFEFF/,""),"utf8");
+const charging=await data("?family=charging&region="+encodeURIComponent("安阳"));assert.equal(charging.total,1);assert.equal(charging.rows[0]!.quote.kind!.value,"服务费控制价");
+const [after]=await sql`SELECT count(*)::int AS n FROM receipt_attempts`;assert.equal(after!.n,before!.n);
+console.log(JSON.stringify({formal:24,candidates:3,filteredMonitor:10,csvRows:24,paidCallsAdded:0,unauthorizedBlocked:true}));
+await closeDb();

@@ -24,10 +24,14 @@ const ask = (subject: string) =>
   chatJson({ model: "deepseek-flash", purpose: "invariant_test", subject, promptVersion: "t1", system: "s", user: `input ${subject}`, schema: z.object({ ok: z.boolean() }) });
 
 let savedBudget: { per_minute: number; per_hour: number; per_day: number } | undefined;
+const savedModelCallsEnabled = config.modelCallsEnabled;
 before(async () => {
+  // Only the local HTTP stub above is enabled, even when the process starts with paid calls off.
+  config.modelCallsEnabled = true;
   [savedBudget] = await sql<{ per_minute: number; per_hour: number; per_day: number }[]>`SELECT per_minute, per_hour, per_day FROM budgets WHERE service = 'deepseek'`;
 });
 after(async () => {
+  config.modelCallsEnabled = savedModelCallsEnabled;
   if (savedBudget) await sql`UPDATE budgets SET per_minute = ${savedBudget.per_minute}, per_hour = ${savedBudget.per_hour}, per_day = ${savedBudget.per_day} WHERE service = 'deepseek'`;
   await provider.close();
   await stopBoss();
@@ -148,14 +152,14 @@ async function stoppedArticle(purpose: string, needsBody = false) {
   return { articleId, receiptId: receipt!.id };
 }
 
-test("automatic release requeues the failed articles of all five analysis steps", async () => {
+test("automatic release requeues failed analysis and Energy Hot review work", async () => {
   const ids: string[] = [];
-  for (const purpose of ["prefilter_article", "score_article", "understand_article", "summarize_article", "structure_article"]) {
+  for (const purpose of ["prefilter_article", "score_article", "understand_article", "summarize_article", "structure_article", "energy_review"]) {
     const { articleId, receiptId } = await stoppedArticle(purpose);
     ids.push(articleId);
     await sql`UPDATE receipts SET updated_at = now() - interval '31 minutes' WHERE id = ${receiptId}`;
   }
-  assert.deepEqual(await autoReleaseUnknownReceipts(), { released: 5, requeued: 5 });
+  assert.deepEqual(await autoReleaseUnknownReceipts(), { released: 6, requeued: 6 });
   const rows = await sql<{ state: string; attempts: number; retry: Date | null; error: string | null }[]>`
     SELECT processing_state AS state, processing_attempts AS attempts, processing_retry_at AS retry, processing_error AS error
     FROM articles WHERE id = ANY(${ids}::text[])`;

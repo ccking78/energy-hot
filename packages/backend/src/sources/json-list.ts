@@ -1,5 +1,7 @@
 // JSON sources: plain JSON APIs, JSON embedded in HTML (script tags, window variables).
 import { credential } from "../config.ts";
+import {listingPages} from "./listing-pages.ts";
+import {parseLooseDate} from "./web-list.ts";
 import { guardedFetch } from "../lib/http-fetch.ts";
 import { collapseWhitespace, stripTags } from "../lib/text.ts";
 import { FetchError, type Candidate, type SourceRow } from "./types.ts";
@@ -51,8 +53,7 @@ function toDate(v: unknown, unit: string | undefined): Date | null {
     const d = m ? new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`) : null;
     return d && Number.isFinite(d.getTime()) && d.toISOString().startsWith(`${m![1]}-${m![2]}-${m![3]}`) ? d : null;
   }
-  const t = Date.parse(String(v));
-  return Number.isFinite(t) ? new Date(t) : null;
+  return parseLooseDate(String(v));
 }
 
 function findKey(obj: unknown, key: string, depth = 0): unknown {
@@ -131,6 +132,9 @@ function embeddedJson(html: string, source: SourceRow): unknown {
 }
 
 export async function fetchJsonList(source: SourceRow): Promise<Candidate[]> {
+  return listingPages(source,fetchJsonPage);
+}
+async function fetchJsonPage(source: SourceRow): Promise<Candidate[]> {
   const c = source.config;
   const url = String(c.url ?? "");
   const headers: Record<string, string> = { accept: "application/json, text/html;q=0.9", ...(c.headers ?? {}) };

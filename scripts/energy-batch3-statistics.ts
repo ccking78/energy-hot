@@ -1,0 +1,3 @@
+import {loadPrices} from "@aihot/backend/publication/prices";import {loadUpdates} from "@aihot/backend/publication/updates";import {closeDb} from "@aihot/backend/db";
+const prices=await loadPrices(new URLSearchParams(),{exportAll:true}),updates=await loadUpdates();
+console.log(JSON.stringify({formal:updates.formal,candidates:updates.candidates,materials:updates.sources.reduce((n,s)=>n+s.collected,0),waiting:updates.sources.reduce((n,s)=>n+s.waiting,0),budget:updates.budget,priceRows:prices.total,originals:prices.rows.filter(s=>s.sourceName.includes("InfoLink")).map(s=>({title:s.title,subject:s.quote.subject?.value})),priceSourceCounts:prices.rows.reduce((a,s)=>{a[s.sourceName]=(a[s.sourceName]??0)+1;return a;},{} as Record<string,number>)}));await closeDb();

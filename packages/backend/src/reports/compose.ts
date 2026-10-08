@@ -11,6 +11,7 @@ import { sql } from "../db.ts";
 import { Conflict } from "../audit.ts";
 import { chatJson, ModelOutputError } from "../providers/llm.ts";
 import { completeReceipt, rejectReceivedResponse } from "../providers/receipts.ts";
+import { energyAcceptedCondition, reportEnergyAcceptedCondition } from "../publication/scope.ts";
 import { shutdownSignal } from "../jobs/queue.ts";
 
 export const REPORT_VERSION = promptVersion("report-daily-lead", "report-period");
@@ -61,7 +62,7 @@ export async function candidates(start: Date, end: Date): Promise<Candidate[]> {
       FROM publications p JOIN sources s ON s.id = p.source_id
       LEFT JOIN facts f ON f.id = p.fact_id LEFT JOIN stories st ON st.id = f.story_id
       -- Attribute each item by the later of arrival and release; either range can use its index.
-      WHERE p.visibility = 'public' AND p.selected AND NOT p.backfill
+      WHERE p.visibility = 'public' AND p.selected AND NOT p.backfill AND ${energyAcceptedCondition()}
         AND (
           (p.visible_after <= p.timeline_at AND p.timeline_at >= ${start} AND p.timeline_at < ${end})
           OR (p.visible_after > p.timeline_at AND p.visible_after >= ${start} AND p.visible_after < ${end})
@@ -85,7 +86,7 @@ export async function candidates(start: Date, end: Date): Promise<Candidate[]> {
 /** Facts and items already covered by recent editions are not repeated. */
 async function recentlyCovered(kind: "daily", before: string, days = 7): Promise<Set<string>> {
   const rows = await sql<{ content: Record<string, any> }[]>`
-    SELECT content FROM reports WHERE kind = ${kind} AND key < ${before} AND key >= ${addDays(before, -days)}`;
+    SELECT content FROM reports r WHERE kind = ${kind} AND key < ${before} AND key >= ${addDays(before, -days)} AND ${reportEnergyAcceptedCondition()}`;
   const out = new Set<string>();
   for (const r of rows) {
     for (const s of r.content.sections ?? []) for (const it of s.items ?? []) {
@@ -121,10 +122,10 @@ type ReportKind = "daily" | "weekly" | "monthly";
 const automatic = (reason: string) => reason === "scheduled" || reason === "catch-up";
 
 async function savedReport(kind: ReportKind, key: string) {
-  const [row] = await sql<{ revision: number; entries: number }[]>`
-    SELECT revision, CASE WHEN kind = 'daily' THEN coalesce((content->'metrics'->>'totalEvents')::int, 0)
+  const [row] = await sql<{ revision: number; entries: number; accepted: boolean }[]>`
+    SELECT revision, (${reportEnergyAcceptedCondition()}) AS accepted, CASE WHEN kind = 'daily' THEN coalesce((content->'metrics'->>'totalEvents')::int, 0)
       ELSE coalesce(jsonb_array_length(content->'storyOrder'), (content->'metrics'->>'totalStories')::int, 0) END AS entries
-    FROM reports WHERE kind = ${kind} AND key = ${key}`;
+    FROM reports r WHERE kind = ${kind} AND key = ${key}`;
   return row;
 }
 
@@ -132,9 +133,9 @@ async function saveReport(kind: ReportKind, key: string, start: Date, end: Date,
   await sql.begin(async (tx) => {
     // The row may not exist yet. Serialize only the commit; model calls hold no transaction open.
     await tx`SELECT pg_advisory_xact_lock(hashtext(${`report:${kind}:${key}`}))`;
-    const [existing] = await tx<{ id: number; revision: number; content: unknown; generated_at: Date }[]>`
-      SELECT id, revision, content, generated_at FROM reports WHERE kind = ${kind} AND key = ${key} FOR UPDATE`;
-    if (existing && automatic(reason)) {
+    const [existing] = await tx<{ id: number; revision: number; content: unknown; generated_at: Date; accepted: boolean }[]>`
+      SELECT id, revision, content, generated_at, (${reportEnergyAcceptedCondition()}) AS accepted FROM reports r WHERE kind = ${kind} AND key = ${key} FOR UPDATE`;
+    if (existing?.accepted && automatic(reason)) {
       await completeReceipt(tx, receiptId);
       return;
     }
@@ -155,12 +156,12 @@ async function saveReport(kind: ReportKind, key: string, start: Date, end: Date,
 /** Daily report for Beijing date D covers [D-1 08:00, D 08:00) Beijing time. */
 export async function composeDaily(date: string, reason = "scheduled"): Promise<{ key: string; entries: number }> {
   const previous = await savedReport("daily", date);
-  if (previous && automatic(reason)) return { key: date, entries: previous.entries };
+  if (previous?.accepted && automatic(reason)) return { key: date, entries: previous.entries };
   const end = new Date(beijingMidnight(date).getTime() + 8 * 3600 * 1000);
   const start = new Date(end.getTime() - 86400000);
   const covered = await recentlyCovered("daily", date);
   const all = await candidates(start, end);
-  const fresh = all.filter((c) => !covered.has(c.factKey) && !covered.has(`a:${c.itemId}`));
+  const fresh = all.filter((c) => !covered.has(c.factKey) && !covered.has(`a:${c.itemId}`)).slice(0, 5);
   const perSection = new Map<string, Candidate[]>();
   const flashes: Array<{ itemId: string; title: string; sourceName: string; sourceUrl: string; publishedAt: string }> = [];
   for (const c of fresh) {
@@ -188,7 +189,7 @@ export async function composeDaily(date: string, reason = "scheduled"): Promise<
     metrics: {
       totalEvents: ordered.length,
       sourcesCount: new Set(ordered.map((e) => e.sourceId)).size,
-      modelsReleased: perSection.get("模型发布/更新")?.length ?? 0,
+      modelsReleased: 0,
       firstPartyEvents: ordered.filter((e) => e.firstParty).length,
     },
     windowStart: start.toISOString(),
@@ -221,12 +222,12 @@ export function periodPrompt(kind: "weekly" | "monthly", startDate: string, endD
 
 async function composePeriod(kind: "weekly" | "monthly", key: string, startDate: string, endDateInclusive: string, reason: string) {
   const previous = await savedReport(kind, key);
-  if (previous && automatic(reason)) return { key, entries: previous.entries };
+  if (previous?.accepted && automatic(reason)) return { key, entries: previous.entries };
   const start = beijingMidnight(startDate);
   const end = beijingMidnight(addDays(endDateInclusive, 1));
   const all = await candidates(start, end);
   const top = all.slice(0, kind === "weekly" ? 40 : 60);
-  const dailyCount = (await sql<{ n: number }[]>`SELECT count(*) AS n FROM reports WHERE kind = 'daily' AND key >= ${startDate} AND key <= ${endDateInclusive}`)[0]?.n ?? 0;
+  const dailyCount = (await sql<{ n: number }[]>`SELECT count(*) AS n FROM reports r WHERE kind = 'daily' AND key >= ${startDate} AND key <= ${endDateInclusive} AND ${reportEnergyAcceptedCondition()}`)[0]?.n ?? 0;
   if (!top.length) throw new Error(`${kind} ${key}: no selected items in the period`);
   const model = await modelFor("report");
   const res = await chatJson({
@@ -328,8 +329,9 @@ export async function catchUpReports(now = new Date(), limit = 8): Promise<{ gen
     { kind: "monthly", due: dueMonthly(now), next: nextMonth, compose: composeMonthly },
   ];
   kinds: for (const k of kinds) {
-    const have = new Set((await sql<{ key: string }[]>`SELECT key FROM reports WHERE kind = ${k.kind}`).map((r) => r.key));
-    const first = [...have].sort()[0] ?? k.due;
+    const editions = await sql<{ key: string; accepted: boolean }[]>`SELECT key, (${reportEnergyAcceptedCondition()}) AS accepted FROM reports r WHERE kind = ${k.kind}`;
+    const have = new Set(editions.filter(r => r.accepted).map(r => r.key));
+    const first = editions.map(r => r.key).sort()[0] ?? k.due;
     for (let key = first; key <= k.due; key = k.next(key)) {
       if (have.has(key)) continue;
       if (shutdownSignal.signal.aborted || generated.length >= limit) break kinds;

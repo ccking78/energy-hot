@@ -1,5 +1,6 @@
 // Web list pages: HTML with selectors, Markdown through Jina Reader, and Docusaurus changelogs.
 import * as cheerio from "cheerio";
+import {listingPages} from "./listing-pages.ts";
 import { sql } from "../db.ts";
 import { guardedFetch } from "../lib/http-fetch.ts";
 import { collapseWhitespace, stripTags } from "../lib/text.ts";
@@ -95,6 +96,7 @@ function listingItself(url: string, listing: string): boolean {
 function navigationLink(url: string, listing: string): boolean {
   if (listingItself(url, listing)) return true;
   const u = new URL(url);
+  if (/\/index(?:_\d+)?\.jhtml$/i.test(u.pathname)) return true;
   return /\/(label|labels|tag|tags|category|categories|author|authors|page)(\/|$)/i.test(u.pathname) || /\/(19|20)\d{2}(\/\d{1,2})?\/?$/.test(u.pathname);
 }
 
@@ -175,11 +177,13 @@ export function fromHtml(html: string, base: string, source: SourceRow): Candida
   for (const node of nodes) {
     const el = $(node);
     const linkEl = c.linkSelector ? (el.is(c.linkSelector) ? el : el.find(c.linkSelector).first()) : el.is("a") ? el : el.find("a[href]").first();
-    const url = absolute(linkEl.attr("href"), base);
+    const href=linkEl.attr("href");
+    const extracted=c.linkHrefPattern && href ? new RegExp(c.linkHrefPattern).exec(href)?.[1] : href;
+    const url = absolute(extracted, base);
     if (!url || seen.has(url) || !allowed(url, source)) continue;
-    if (!sectionsArePosts && listingItself(url, listing)) continue;
+    if (!sectionsArePosts && navigationLink(url, listing)) continue;
     const titleEl = c.titleSelector ? (el.is(c.titleSelector) ? el : el.find(c.titleSelector).first()) : linkEl;
-    const title = collapseWhitespace(titleEl.text() || linkEl.attr("title") || "");
+    const title = collapseWhitespace((c.titleFromAttribute ? linkEl.attr("title") : null) || titleEl.text() || linkEl.attr("title") || "");
     if (!title) continue;
     let publishedAt: Date | null = null;
     if (c.publishedAtSelector) {
@@ -315,6 +319,9 @@ async function fromMimoHome(html: string, base: string, source: SourceRow): Prom
 }
 
 export async function fetchWebList(source: SourceRow, opts: { preview?: boolean } = {}): Promise<Candidate[]> {
+  return listingPages(source,s=>fetchWebPage(s,opts));
+}
+async function fetchWebPage(source: SourceRow, opts: { preview?: boolean } = {}): Promise<Candidate[]> {
   const { text, viaJina, base, round } = await fetchListingText(source);
   const mode = source.config.adapter === "mimo_home" ? "mimo_home" : source.config.parseMode ?? (viaJina ? "markdown" : "html");
   try {
