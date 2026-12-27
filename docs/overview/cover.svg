@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="410" viewBox="0 0 1250 410" role="img" aria-labelledby="eh-title eh-desc">
+<title id="eh-title">Energy Hot · 新能源行业价格、招投标与政策情报平台</title>
+<desc id="eh-desc">基于 AIHOT 定制的新能源行业资讯与多报价对比平台：官方信源采集、原文依据溯源、Flash/Plus 自动复核分流与移动端阅读导出。</desc>
+<defs>
+  <linearGradient id="eh-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#071a20"/>
+    <stop offset="55%" stop-color="#0e252c"/>
+    <stop offset="100%" stop-color="#171e24"/>
+  </linearGradient>
+  <radialGradient id="eh-halo" cx="76%" cy="46%" r="50%">
+    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+    <stop offset="100%" stop-color="#171e24" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="eh-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="4" cy="4" r="1.15" fill="#5eead4" opacity="0.22"/>
+  </pattern>
+  <clipPath id="eh-clip"><rect width="1250" height="410" rx="24"/></clipPath>
+</defs>
+
+<g clip-path="url(#eh-clip)" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="1250" height="410" fill="url(#eh-bg)"/>
+  <rect width="1250" height="410" fill="url(#eh-halo)"/>
+  <rect x="640" y="0" width="610" height="410" fill="url(#eh-dots)"/>
+
+  <g transform="translate(60, 48)">
+    <rect width="48" height="48" rx="14" fill="#f59e0b"/>
+    <g fill="none" stroke="#181207" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M27 11L15 26h9l-3 11 12-15h-9l3-11z"/>
+    </g>
+    <text x="64" y="23" font-size="22" font-weight="700" fill="#fef3c7">Energy Hot · 新能源情报站</text>
+    <text x="64" y="44" font-size="14" font-weight="500" fill="#5eead4">TypeScript Monorepo · 基于 AIHOT (MIT) 行业定制</text>
+  </g>
+
+  <text x="60" y="170" font-size="44" font-weight="800" fill="#f8fafc" letter-spacing="-0.8">价格、招投标、政策，</text>
+  <text x="60" y="226" font-size="38" font-weight="700" fill="#fbbf24" letter-spacing="-0.6">每条字段都能追回官方原文</text>
+
+  <text x="60" y="278" font-size="17" fill="#cbd5e1">把分散在公共资源交易中心与能源局的公告，整理成手机可读、可筛选、可导出的结构化情报。</text>
+  <text x="60" y="306" font-size="15.5" fill="#94a3b8">缺证据自动隔离进候选池，不污染正式列表；阅读页面零模型调用，月预算严格控在 20 元内。</text>
+
+  <g transform="translate(60, 340)">
+    <rect width="116" height="30" rx="15" fill="#2b2113" stroke="#855a1c" stroke-width="1"/>
+    <text x="58" y="20" font-size="12.5" font-weight="600" fill="#fcd34d" text-anchor="middle">多报价溯源</text>
+    <rect x="126" width="126" height="30" rx="15" fill="#102b2a" stroke="#26736d" stroke-width="1"/>
+    <text x="189" y="20" font-size="12.5" font-weight="600" fill="#5eead4" text-anchor="middle">全阶段招投标</text>
+    <rect x="262" width="126" height="30" rx="15" fill="#122436" stroke="#2c5c85" stroke-width="1"/>
+    <text x="325" y="20" font-size="12.5" font-weight="600" fill="#7dd3fc" text-anchor="middle">候选池自动隔离</text>
+    <rect x="398" width="118" height="30" rx="15" fill="#1a242c" stroke="#475569" stroke-width="1"/>
+    <text x="457" y="20" font-size="12.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">移动端 CSV 导出</text>
+  </g>
+
+  <!-- Right Side: Three Intelligence Pillars -->
+  <g transform="translate(722, 46)">
+    <rect width="468" height="96" rx="16" fill="#1f1e19" stroke="#785320" stroke-width="1.2"/>
+    <rect x="16" y="16" width="6" height="64" rx="3" fill="#f59e0b"/>
+    <text x="36" y="36" font-size="14" font-weight="700" fill="#fcd34d">多报价结构化与条件比价</text>
+    <text x="36" y="61" font-size="13.5" fill="#e2e8f0">同原文支持拆出多条报价（金额/单位/税费/规格/标段）</text>
+    <text x="36" y="83" font-size="12.5" fill="#94a3b8">比较条件不全时保留参考但不硬算差价，杜绝误导</text>
+  </g>
+
+  <g transform="translate(722, 157)">
+    <rect width="468" height="96" rx="16" fill="#0f2627" stroke="#226e68" stroke-width="1.2"/>
+    <rect x="16" y="16" width="6" height="64" rx="3" fill="#2dd4bf"/>
+    <text x="36" y="36" font-size="14" font-weight="700" fill="#5eead4">双阶复核与防污染隔离</text>
+    <text x="36" y="61" font-size="13.5" fill="#e2e8f0">常规用 qwen3.7-flash，证据冲突自动触发 qwen3.7-plus</text>
+    <text x="36" y="83" font-size="12.5" fill="#94a3b8">未解决条目自动分流候选列表，不进入正式页与导出</text>
+  </g>
+
+  <g transform="translate(722, 268)">
+    <rect width="468" height="96" rx="16" fill="#112130" stroke="#2b5a80" stroke-width="1.2"/>
+    <rect x="16" y="16" width="6" height="64" rx="3" fill="#38bdf8"/>
+    <text x="36" y="36" font-size="14" font-weight="700" fill="#7dd3fc">可复用的 industry/ 行业包架构</text>
+    <text x="36" y="61" font-size="13.5" fill="#e2e8f0">信源、词表、提示词与门槛收拢于 industry/ 独立目录</text>
+    <text x="36" y="83" font-size="12.5" fill="#94a3b8">440 项后端 + 31 项前端 + 17 项多报价专项检查通过</text>
+  </g>
+</g>
+</svg>

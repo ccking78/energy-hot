@@ -1,190 +1,99 @@
-> 本副本已定制为 **Energy Hot**。请先阅读 [首期使用说明](README.energy-hot.md)，其中包含员工登录、官方来源、模型预算与当前完成情况。下文保留上游框架说明。
-
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.png">
-    <img src="docs/assets/banner-light.png" alt="AIHOT：每个行业，都可以有自己的 AIHOT。很多条信源流进中间的精选，再分给法律、人力资源、金融等各个行业" width="100%">
-  </picture>
+  <img src="docs/overview/cover.svg" width="100%" alt="Energy Hot：基于 AIHOT 定制的新能源行业价格、招投标与政策情报平台">
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-176b75?style=flat-square" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Node.js-24-176b75?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js 24">
-  <img src="https://img.shields.io/badge/PostgreSQL-17-176b75?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 17">
-  <img src="https://img.shields.io/badge/Docker-Compose-176b75?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose">
-  <a href="https://aihot.news"><img src="https://img.shields.io/badge/demo-aihot.news-202a30?style=flat-square" alt="aihot.news"></a>
+  <strong>Energy Hot · 新能源行业情报与多报价对比平台</strong><br>
+  基于开源项目 <a href="https://github.com/KKKKhazix/AIHOT">AIHOT</a>（MIT 许可）深度行业定制，自动采集并结构化整理新能源领域的<strong>参考报价、招投标全阶段与行业政策</strong>。
 </p>
 
 <p align="center">
-  <b>一个自己找热点、自己写日报的网站框架。</b><br>
-  把信源换成你的，把精选标准换成你的 KnowHow，它就是你的行业热点站。
+  <a href="#怎么避免-ai-编造数据和报价">防幻觉设计</a> &ensp;·&ensp;
+  <a href="#核心管线图解">管线图解</a> &ensp;·&ensp;
+  <a href="#快速开始">快速开始</a> &ensp;·&ensp;
+  <a href="README.energy-hot.md">首期详细验收</a> &ensp;·&ensp;
+  <a href="README.en.md">English</a>
 </p>
-
-<p align="center">
-  <a href="#跑起来">跑起来</a> ·
-  <a href="docs/customize.md">改成你的行业</a> ·
-  <a href="#它是怎么工作的">它是怎么工作的</a> ·
-  <a href="#文档">文档</a> ·
-  <a href="https://github.com/KKKKhazix/AIHOT/discussions">社区交流</a>
-</p>
-
-<br>
-
-## 这是什么
-
-[AIHOT](https://aihot.news) 是我做的一个 AI 热点网站。它每天从一批信源里收资料，用大模型先筛一遍、再独立打两次分，挑出真正值得看的，写成中文标题和摘要；把不同来源说的同一件事聚成一个事件，按有多少人在说排出热点；每天早上出一份日报。
-
-这个仓库是它的完整框架：网站、后台、精选流程、聚簇和热度算法，**所有提示词的原文和入选门槛**，都在这里。
-
-## 为什么开源
-
-这半年，很多做法律、做 HR、做金融、做贵金属的朋友问我，能不能也给他们的行业做一个。
-
-我做不了。我不懂你们的行业，不知道哪些信源有用，也不知道什么样的消息，对你们来说才叫热点。
-
-但你们懂。
-
-既然我没办法满足所有人，那就把火种交到大家自己手上。
-
-## 说在前面
-
-- **我不是专业的开发者。** 我是设计师出身，半年前还看不太懂代码。这套代码是我和 AI 一起重写的，比以前干净了很多，但一定还有写得不好的地方。发现问题欢迎提 Issue，我不一定能很快回复，先说声抱歉。
-- **这是一份快照。** 它来自 AIHOT 正在线上跑的代码，不是精心打磨的通用框架。以后 AIHOT 的更新，我会尽量同步过来，但没法保证每一次都同步。
-- **里面没有 AIHOT 的信源名单和运营数据。** 仓库带了 18 个公开的海外 AI 资讯源做示范，够你跑起来看效果；真正的信源，要换成你自己行业的。
-- **请不要用 AIHOT 的名字和 Logo。** 换上你自己的名字，它就是你的站。
-
-## 它是怎么工作的
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/how-dark.png">
-  <img src="docs/assets/how-light.png" alt="六步：采集、预筛、两次评分、写作、聚簇、热点与成刊" width="100%">
-</picture>
-
-一条资料从信源进来，先判重，再预筛；可能重要的独立打两次分，过了门槛才进精选；然后写中文标题和摘要，和别的报道聚成事件，算进热度，最后进日报。每一步的提示词都在 [`industry/prompts/`](industry/prompts/)，改标准不用改代码。详见 [精选与校准](docs/selection.md)。
-
-### 聚簇与热点
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cluster-dark.png">
-  <img src="docs/assets/cluster-light.png" alt="五个来源的报道聚成一个事件，事件进入当前热点榜" width="100%">
-</picture>
-
-同一件事，官网发一篇、媒体转十篇、X 上吵一天，读者只需要看到一次。AIHOT 把它们聚成一个**事件**：先用标题摘要的向量在最近两周里找候选，再让模型判断是同一件事、后续进展，还是两件事；拿不准的合并，换一家模型再确认一遍。
-
-**热度**按事件算，不按文章算：48 小时内，每个独立来源只算一次，24 小时减半。重复抓取不会多算，一家媒体发十篇也只算一次，所以排在前面的，是真正有很多人在说的事。
-
-### 速度
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/perf-dark.png">
-  <img src="docs/assets/perf-light.png" alt="AIHOT 线上实测：页面中位数 10 毫秒，95% 在 50 毫秒内；接口中位数 6 毫秒，95% 在 12 毫秒内；文章页 95% 在 14 毫秒内" width="100%">
-</picture>
-
-## 你会得到什么
-
-| | |
-|---|---|
-| **六种信源** | RSS、网页列表、JSON 接口、X 账号、微信公众号，以及你自己脚本推送进来的内容。信源分级（官方一手 / 媒体个人），抓取频率按产出自动调整 |
-| **精选** | 预筛，同一份评分标准独立打两次分，再按信源分级的门槛决定入选。提示词和门槛全部公开，全部可以改；用你自己标注的样本在 SelectBench 里校准 |
-| **写作** | 中文标题、答案先行的摘要、推荐理由、标签，外文全文翻译；防止模型把原文没提到的公司写进标题 |
-| **聚簇** | 不同来源报道的同一件事聚成一个事件，后续进展挂在同一个事件下，事件页有综述；人工改过的归属不会被覆盖 |
-| **热点** | 按事件算热度：独立来源越多越靠前，X 上的讨论也算进来；和 6 小时前比，涨得快的标上升，新出现的标“新” |
-| **日报、周报、月报** | 每天 08:00 出日报，每周一出周报，每月 1 日出月报，按分类分节，带导语 |
-| **主题与搜索** | 公司、方向、内容形态三类主题页；标题摘要搜索和全文相关搜索 |
-| **给 Agent 用** | RSS（精选、全部、全文、日报）、公开 API、MCP、Agent Markdown、`llms.txt`，同一份内容给人看也给 Agent 用 |
-| **后台** | 信源管理与试抓、内容诊断、精选评测、每一步单独换模型、付费服务的预算熔断、运行记录与告警 |
-| **AI 专属模块** | 模型榜（汇总多家公开评测，方法公开）和 Codex 重置监控。别的行业一个开关关掉 |
-
-## 看一眼
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/shots-dark.png">
-  <img src="docs/assets/shots-light.png" alt="首页的当前热点与精选，关于页的信源河" width="100%">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/board-dark.png">
-  <img src="docs/assets/board-light.png" alt="模型榜" width="100%">
-</picture>
-
-<p align="center"><sub>截图来自用示范信源跑起来的本地站，站名是默认的 MyHOT。</sub></p>
-
-## 跑起来
-
-想创建自己的独立站点，可以先点 [Use this template](https://github.com/KKKKhazix/AIHOT/generate)，再克隆你生成的仓库。想持续合并上游更新或贡献代码，建议先 Fork。下面的命令适合直接试用。
-
-需要 [Docker](https://docs.docker.com/get-docker/)，和一个 OpenAI 兼容的模型 API Key（DeepSeek、千问、智谱都可以）。
-
-```bash
-git clone https://github.com/KKKKhazix/AIHOT.git myhot
-cd myhot
-node scripts/init-env.ts --llm-key <你的模型 API Key>
-docker compose up -d --build
-```
-
-打开 <http://localhost:3000>。后台在 `/admin`，管理员密码在 `.env` 的 `ADMIN_PASSWORD` 里。一两分钟后开始有内容，第一次导入的资料大约半小时处理完。
-
-机器上没有 Node、服务器在中国大陆、要配域名和 HTTPS，见 [部署](docs/deploy.md)。
-
-## 把它改成你的行业
-
-部署后打开 `/agent`，可以复制 MCP、RSS、API 或 Markdown 的接入方式。只支持网页读取的 Agent 可从 `/api/v1/agent` 查看发现说明，再读取精选、搜索、热点、事件和日报的 Markdown；结构化数据仍用 `/api/v1/`，接口契约在 `/openapi-v1.json`。这些出口共同遵循文章撤回与全文许可，站名、链接和分类取自你的行业配置。
-
-最省事的办法：打开你的 Agent（Claude Code、Codex 都可以），把这个仓库交给它，然后说：
-
-```text
-请读 AGENTS.md 和 docs/customize.md，把这个站改成「法律」行业的热点站。
-我关心的是：……（你想盯哪些信源，你觉得什么消息重要、什么不重要，越具体越好）。
-```
-
-要改的东西几乎都在 [`industry/`](industry/) 这一个文件夹里，代码基本不用动：
-
-| 文件 | 改什么 |
-|---|---|
-| `site.ts` | 站名、行业词、首页文案、关于页 |
-| `taxonomy.ts`、`topics.json` | 分类、标签、主题 |
-| `sources.json` | 首次启动时导入的信源 |
-| `prompts/` | 精选标准和写作要求。**你的行业 KnowHow，就写在这里** |
-| `selection.ts` | 入选门槛 |
-| `features.ts` | 模型榜、Codex 重置监控的开关 |
-| `brand/`、`pages/` | 图标、使用规则和隐私说明 |
-
-最值得花时间的是评分标准（`prompts/selection-score.md`）和门槛：拿一两百条你自己标注过的资料，用 `scripts/eval-selection.ts` 跑一遍，看它选得准不准，再回去改。怎么做写在 [精选与校准](docs/selection.md) 里。
-
-## 文档
-
-| 文档 | 内容 |
-|---|---|
-| [把它改成你的行业](docs/customize.md) | 站名、分类、信源、提示词、门槛、品牌，一步一步来 |
-| [信源](docs/sources.md) | 六种信源怎么配，分级和全文，外部推送接口 |
-| [精选与校准](docs/selection.md) | 一条资料怎么变成精选，怎么用自己的样本校准 |
-| [事件归组与关系评测](docs/grouping.md) | 事件关系怎么判断，怎么用自己的 pairwise gold set 评测 |
-| [部署](docs/deploy.md) | Docker、域名和 HTTPS、中国大陆、更新、备份、花多少钱 |
-| [架构](docs/architecture.md) | 三个进程、几条不变的规则、目录、对外出口 |
-| [模型榜与 Codex 重置监控](docs/leaderboard.md) | 两个 AI 专属模块 |
-
-技术栈：Node.js 24 · TypeScript · React Router（服务端渲染）· Fastify · PostgreSQL · pg-boss · Tailwind CSS · Docker Compose。
-
-## 交流与贡献
-
-部署和使用问题到 [问答区](https://github.com/KKKKhazix/AIHOT/discussions/categories/q-a)，新想法到 [想法交流区](https://github.com/KKKKhazix/AIHOT/discussions/categories/ideas)，欢迎在 [作品展示区](https://github.com/KKKKhazix/AIHOT/discussions/categories/show-and-tell) 分享你做出的行业热点站。
-
-发现 Bug 或有明确的功能建议，可以 [提交 Issue](https://github.com/KKKKhazix/AIHOT/issues/new/choose)。准备改代码前，先看 [贡献说明](CONTRIBUTING.md)；安全漏洞请走 [私密报告入口](SECURITY.md)。
-
-## 最后
-
-AIHOT 曾经只是我无数个深夜里，一个很小、很小的念头。
-
-我不知道它会被改成什么样子，会走到多远的地方。但这可能就是开源最浪漫的地方。
-
-剩下的路，就交给你们了。
-
-<p align="right">—— 数字生命卡兹克</p>
-
-## 许可
-
-代码使用 [MIT 许可证](LICENSE)。AIHOT 的名字和 Logo 不在许可范围内。字体、模型厂商和评测来源的标志各有自己的许可和商标归属，见 [NOTICE](NOTICE)。
 
 ---
 
-<sub>**In English:** AIHOT ([aihot.news](https://aihot.news)) is an AI news site that collects from many sources, lets a language model filter and score every item twice, writes Chinese headlines and summaries, clusters reports of the same story into one event, ranks events by how many independent sources discuss them, and publishes a daily briefing. This repository is its complete framework, including every prompt and threshold. Hand it to your coding agent with `AGENTS.md` and `docs/customize.md` to turn it into a news site for your own field. The documentation is in Chinese.</sub>
+## 行业公告又长又杂，怎么避免 AI 编造报价和遗漏关键信息？
+
+传统资讯聚合只吐一段泛泛总结，业务团队根本不敢直接拿来做招投标和报价参考。Energy Hot 在 TypeScript Monorepo 架构上把**“可溯源、可分流、不瞎比价”**做进了核心管线：
+
+| 业务痛点 | Energy Hot 的解法 | 关键工程保障 |
+| :--- | :--- | :--- |
+| **同一公告藏着多条报价、口径不统一** | 支持从单篇原文拆出多条独立报价（对象、金额、单位、地区、规格、税费、标段、报价方） | 税费等比较条件不全时仅保留参考、**绝不硬算差价** |
+| **大模型胡编项目编号或资格条件** | 项目名、编号、标段、时间与资格要求**强制绑定原文依据**，无依据字段留空 | 常规提取用 `qwen3.7-flash`，证据冲突或难核验自动触发 `qwen3.7-plus` 复核 |
+| **半成品或存疑内容混进正式页面** | 核心字段不明或复核未解决的条目**自动分流至独立候选池** | 严格隔离正式列表、简报与导出出口；含候选信息的历史简报自动撤回重建 |
+| **手机上看不清、导表有安全隐患** | 围绕移动端阅读设计（已过 390px 视口检查），支持按地域/业务/招投标 10 阶段/截止时间筛选 | 导出 UTF-8 BOM CSV 时自动转义电子表格公式字符，超 5,000 条提示缩小筛选 |
+
+## 核心管线图解
+
+<p align="center">
+  <img src="docs/overview/flow.svg" width="100%" alt="Energy Hot 管线：官方信源采集、Flash/Plus 双阶复核、正式与候选池分流、零模型调用阅读与导出">
+</p>
+
+- **严格成本控制**：Flash 与 Plus 共用每月人民币 **20 元**应用预算（发送前预占、北京时间按月重置），前台读者浏览与导出页面**零模型调用**。
+- **高覆盖工程检验**：已完成 440 项后端测试、31 项前端测试、17 项多报价与自动分流专项测试及 TypeScript 全仓类型检查。
+
+## 快速开始
+
+需要 Node.js `>= 24.11`（推荐使用 Docker Compose 或本地三进程启动）：
+
+```bash
+# 1. 安装工作区依赖并准备环境变量
+npm install
+cp .env.example .env
+
+# 2. 执行数据库迁移
+npm run db:migrate
+
+# 3. 分别启动 API、后台采集 Worker 与 Web 前端
+npm run dev:api
+npm run dev:worker
+npm run dev:web
+```
+
+启动后访问 `http://localhost:3000/` 即可查看首页简报、资讯筛选与多报价页面；管理后台需管理员权限。
+
+> [!IMPORTANT]
+> **上游开源致谢与版权声明**：本项目基于 [数字生命卡兹克 / AIHOT](https://github.com/KKKKhazix/AIHOT)（提交 `8d5a39bb`）二次定制，完整保留原项目 [MIT 许可证](LICENSE) 与 [NOTICE](NOTICE) 声明，并按要求使用独立名称 **Energy Hot**（不含 AIHOT 商标与 Logo）。仓库不携带任何真实密钥、数据库文件或员工账号；部分信源正文提取与公网部署验收仍持续推进，详见 [README.energy-hot.md](README.energy-hot.md)。
+
+<details>
+<summary><strong>展开查看：Monorepo 目录结构、首批官方信源与常用校验命令</strong></summary>
+
+### Monorepo 结构
+
+```text
+apps/web/           前端网站（移动端优先、筛选、报价对照、CSV 导出）
+apps/api/           HTTP API、员工/管理员认证与 OG 海报渲染
+apps/worker/        定时采集、双模型解析复核与简报重建任务
+packages/backend/   领域核心逻辑、预算账本、候选分流与存储层
+packages/contracts/ 前后端共享契约类型
+industry/           新能源行业专属配置包（信源、词表、提示词、门槛）
+docs/               部署方案、本地试用与批次验收文档
+tests/              全仓自动化测试套件
+```
+
+### 首批验证官方信源
+
+| 来源 | 地址 | 覆盖重点 |
+| :--- | :--- | :--- |
+| 安阳市公共资源交易中心 | `https://ggzy.anyang.gov.cn/` | 地方招投标与公告变更 |
+| 河南省公共资源交易中心 | `https://hnsggzyjy.henan.gov.cn/` | 省级招投标项目 |
+| 国家能源局 | `https://www.nea.gov.cn/` | 国家级行业政策与通知 |
+| 河南省发改委公示公告 | `https://fgw.henan.gov.cn/xwzx/tzgg/gs` | 省级项目公示与政策 |
+
+### 常用检查命令
+
+```bash
+npm run typecheck   # 全工作区 TypeScript 严格检查
+npm test            # 运行后端与多报价专项测试
+```
+
+</details>
+
+---
+
+[首期详细实现与验收](README.energy-hot.md) · [行业包定制说明](industry/README.md) · [部署指南](docs/deploy.md) · [版权与第三方声明](NOTICE) · [English](README.en.md) · [MIT](LICENSE)

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1250" height="350" viewBox="0 0 1250 350" role="img" aria-labelledby="ehf-title ehf-desc">
+<title id="ehf-title">Energy Hot 采集、复核分流与阅读导出流水线</title>
+<desc id="ehf-desc">展示官方信源采集经 Flash 初提、Plus 冲突复核、正式发布与候选池分流，最终供手机阅读与 CSV 导出的零前端模型调用管线。</desc>
+<defs>
+  <linearGradient id="ehf-bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0%" stop-color="#09161b"/>
+    <stop offset="100%" stop-color="#122126"/>
+  </linearGradient>
+  <clipPath id="ehf-clip"><rect width="1250" height="350" rx="20"/></clipPath>
+</defs>
+
+<g clip-path="url(#ehf-clip)" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <rect width="1250" height="350" fill="url(#ehf-bg)"/>
+  <text x="48" y="46" font-size="19" font-weight="700" fill="#f1f5f9">核心管线：官方信源采集 → 双模型复核 → 正式/候选分流 → 零成本阅读</text>
+  <text x="48" y="69" font-size="13" fill="#94a3b8">模型调用全部收敛在后台 Worker 并在请求前预占 20 元/月共享预算；前端浏览页面永不触发模型扣费</text>
+
+  <g transform="translate(48, 96)">
+    <rect width="248" height="164" rx="15" fill="#10252a" stroke="#286870" stroke-width="1.2"/>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#5eead4">01 · 官方信源采集</text>
+    <text x="18" y="56" font-size="16" font-weight="700" fill="#f8fafc">apps/worker</text>
+    <text x="18" y="84" font-size="13" fill="#cbd5e1">· 安阳/河南公共资源中心</text>
+    <text x="18" y="108" font-size="13" fill="#cbd5e1">· 国家能源局、省发改委</text>
+    <text x="18" y="132" font-size="13" fill="#cbd5e1">· 保留原文链接与发布时间</text>
+    <text x="18" y="152" font-size="12" fill="#5eead4">仅发摘要与溯源链接</text>
+  </g>
+  <path d="M302 178 L334 178" stroke="#64748b" stroke-width="2.2" fill="none"/>
+  <polygon points="334,173 344,178 334,183" fill="#f59e0b"/>
+
+  <g transform="translate(348, 96)">
+    <rect width="276" height="164" rx="15" fill="#211d16" stroke="#78531e" stroke-width="1.2"/>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#fcd34d">02 · 抽取与冲突复核</text>
+    <text x="18" y="56" font-size="16" font-weight="700" fill="#f8fafc">Flash 初提 + Plus 复核</text>
+    <text x="18" y="84" font-size="13" fill="#cbd5e1">· 常规解析走 qwen3.7-flash</text>
+    <text x="18" y="108" font-size="13" fill="#cbd5e1">· 证据冲突触发 qwen3.7-plus</text>
+    <text x="18" y="132" font-size="13" fill="#cbd5e1">· 无依据字段留空、绝不编造</text>
+    <text x="18" y="152" font-size="12" fill="#fcd34d">共用 20 元/月百炼预算</text>
+  </g>
+  <path d="M630 178 L662 178" stroke="#64748b" stroke-width="2.2" fill="none"/>
+  <polygon points="662,173 672,178 662,183" fill="#2dd4bf"/>
+
+  <g transform="translate(676, 96)">
+    <rect width="256" height="164" rx="15" fill="#10242c" stroke="#296475" stroke-width="1.2"/>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#67e8f9">03 · 严格质量分流</text>
+    <text x="18" y="56" font-size="16" font-weight="700" fill="#f8fafc">正式发布 vs 候选池</text>
+    <text x="18" y="84" font-size="13" fill="#cbd5e1">· 字段齐全入正式列表/简报</text>
+    <text x="18" y="108" font-size="13" fill="#cbd5e1">· 核心字段不明入独立候选池</text>
+    <text x="18" y="132" font-size="13" fill="#cbd5e1">· 历史污染简报自动撤回重建</text>
+    <text x="18" y="152" font-size="12" fill="#67e8f9">packages/backend</text>
+  </g>
+  <path d="M938 178 L970 178" stroke="#64748b" stroke-width="2.2" fill="none"/>
+  <polygon points="970,173 980,178 970,183" fill="#38bdf8"/>
+
+  <g transform="translate(984, 96)">
+    <rect width="218" height="164" rx="15" fill="#112033" stroke="#2c5680" stroke-width="1.2"/>
+    <text x="18" y="30" font-size="12" font-weight="700" fill="#7dd3fc">04 · 阅读与导出</text>
+    <text x="18" y="56" font-size="16" font-weight="700" fill="#f8fafc">apps/web &amp; api</text>
+    <text x="18" y="84" font-size="13" fill="#cbd5e1">· 390px 手机端优先排版</text>
+    <text x="18" y="108" font-size="13" fill="#cbd5e1">· 地域/阶段/截止日筛选</text>
+    <text x="18" y="132" font-size="13" fill="#cbd5e1">· 防公式注入 CSV 导出</text>
+    <text x="18" y="152" font-size="12" fill="#7dd3fc">阅读页零模型调用</text>
+  </g>
+
+  <rect x="48" y="284" width="1154" height="42" rx="10" fill="#0c1b21" stroke="#1f3d47" stroke-width="1"/>
+  <text x="68" y="310" font-size="13" fill="#94a3b8">开源致谢：基于 <tspan fill="#fcd34d" font-weight="600">数字生命卡兹克 / AIHOT</tspan>（MIT 许可）二次开发，按 <tspan fill="#5eead4">NOTICE</tspan> 要求使用独立品牌名称 Energy Hot 并保留原许可声明。</text>
+</g>
+</svg>
