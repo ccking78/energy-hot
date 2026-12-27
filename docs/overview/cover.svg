@@ -34,8 +34,8 @@
   <text x="60" y="170" font-size="44" font-weight="800" fill="#f8fafc" letter-spacing="-0.8">价格、招投标、政策，</text>
   <text x="60" y="226" font-size="38" font-weight="700" fill="#fbbf24" letter-spacing="-0.6">每条字段都能追回官方原文</text>
 
-  <text x="60" y="278" font-size="17" fill="#cbd5e1">把分散在公共资源交易中心与能源局的公告，整理成手机可读、可筛选、可导出的结构化情报。</text>
-  <text x="60" y="306" font-size="15.5" fill="#94a3b8">缺证据自动隔离进候选池，不污染正式列表；阅读页面零模型调用，月预算严格控在 20 元内。</text>
+  <text x="60" y="278" font-size="16.5" fill="#cbd5e1">采集公共资源交易中心与能源局公告，整理成手机可读、可导出情报。</text>
+  <text x="60" y="306" font-size="15" fill="#94a3b8">缺证据自动隔离进候选池，浏览页零模型调用，月预算严控 20 元内。</text>
 
   <g transform="translate(60, 340)">
     <rect width="116" height="30" rx="15" fill="#2b2113" stroke="#855a1c" stroke-width="1"/>
